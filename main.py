@@ -1,0 +1,943 @@
+"""grantha-ai — FastAPI backend powered by Sarvam AI.
+
+Integrates three Sarvam AI products:
+1. Chat Completions (`sarvam-105b-conversations`) for 1-click micro-chapters,
+   5-bullet summaries, active-recall flashcards, MCQ quizzes, and chapter chat.
+2. Translate (`mayura:v1`) for 10 Indian languages + English with style modes.
+3. Text-to-Speech (`bulbul:v3`) for commute-friendly spoken chapters, summaries, & cards.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import math
+import os
+import re
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Literal
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from pypdf import PdfReader
+from sarvamai import SarvamAI
+from sarvamai.core.api_error import ApiError
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+
+load_dotenv(BASE_DIR / ".env")
+
+CHAT_MODEL = "sarvam-105b-conversations"
+TRANSLATE_MODEL = "mayura:v1"
+TTS_MODEL = "bulbul:v3"
+
+MAX_PDF_BYTES = 10 * 1024 * 1024  # 10 MB
+MAX_ANALYSIS_CHARS = 16000
+MAX_CHAT_CONTEXT_CHARS = 14000
+MAX_TRANSLATE_CHUNK = 900  # mayura:v1 limit is 1000 chars
+MAX_TRANSLATE_READING_CHARS = 4500  # keep full-chapter translation crisp & fast
+MAX_TTS_CHUNK = 2200  # bulbul:v3 REST limit is 2500 chars
+
+LANGUAGES: dict[str, dict[str, str]] = {
+    "en-IN": {"name": "English", "native": "English", "short": "EN"},
+    "hi-IN": {"name": "Hindi", "native": "हिन्दी", "short": "HI"},
+    "kn-IN": {"name": "Kannada", "native": "ಕನ್ನಡ", "short": "KN"},
+    "ta-IN": {"name": "Tamil", "native": "தமிழ்", "short": "TA"},
+    "te-IN": {"name": "Telugu", "native": "తెలుగు", "short": "TE"},
+    "ml-IN": {"name": "Malayalam", "native": "മലയാളം", "short": "ML"},
+    "bn-IN": {"name": "Bengali", "native": "বাংলা", "short": "BN"},
+    "mr-IN": {"name": "Marathi", "native": "मराठी", "short": "MR"},
+    "gu-IN": {"name": "Gujarati", "native": "ગુજરાતી", "short": "GU"},
+    "pa-IN": {"name": "Punjabi", "native": "ਪੰਜਾਬੀ", "short": "PA"},
+    "od-IN": {"name": "Odia", "native": "ଓଡ଼ିଆ", "short": "OD"},
+}
+
+SPEAKERS: list[dict[str, str]] = [
+    {"id": "shubh", "label": "Shubh (Warm)"},
+    {"id": "ritu", "label": "Ritu (Clear)"},
+    {"id": "priya", "label": "Priya (Calm)"},
+    {"id": "aditya", "label": "Aditya (Deep)"},
+    {"id": "kavya", "label": "Kavya (Bright)"},
+    {"id": "roopa", "label": "Roopa (Story)"},
+    {"id": "rahul", "label": "Rahul (Steady)"},
+    {"id": "pooja", "label": "Pooja (Gentle)"},
+]
+VALID_SPEAKER_IDS = {s["id"] for s in SPEAKERS}
+
+app = FastAPI(
+    title="grantha-ai",
+    description="Multilingual AI reading & active-recall companion powered by Sarvam AI",
+    version="2.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+_client: SarvamAI | None = None
+_client_key_fingerprint: str | None = None
+
+
+def get_sarvam_client() -> SarvamAI:
+    """Return a cached SarvamAI client initialized from SARVAM_API_KEY."""
+    global _client, _client_key_fingerprint
+    api_key = os.getenv("SARVAM_API_KEY", "").strip()
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="SARVAM_API_KEY is not configured on the server. Add it to your .env file or environment variables.",
+        )
+    fingerprint = f"{len(api_key)}:{hash(api_key)}"
+    if _client is None or _client_key_fingerprint != fingerprint:
+        _client = SarvamAI(api_subscription_key=api_key, timeout=60.0)
+        _client_key_fingerprint = fingerprint
+    return _client
+
+
+def handle_sarvam_error(exc: Exception, action: str) -> HTTPException:
+    """Convert Sarvam SDK or unexpected errors into safe, actionable HTTP errors."""
+    if isinstance(exc, HTTPException):
+        return exc
+    if isinstance(exc, ApiError):
+        status = getattr(exc, "status_code", None)
+        body = getattr(exc, "body", None)
+        message = ""
+        if isinstance(body, dict):
+            err_obj = body.get("error")
+            if isinstance(err_obj, dict):
+                message = str(err_obj.get("message") or "")
+            else:
+                message = str(body.get("message") or body.get("detail") or "")
+        elif isinstance(body, str):
+            message = body[:240]
+        if status == 401:
+            return HTTPException(status_code=401, detail="Sarvam API authentication failed. Check SARVAM_API_KEY.")
+        if status == 429:
+            return HTTPException(status_code=429, detail="Sarvam API rate limit reached. Please wait a moment and retry.")
+        safe_msg = message.strip() or f"Upstream Sarvam API error while trying to {action}."
+        return HTTPException(status_code=502, detail=safe_msg)
+    return HTTPException(status_code=502, detail=f"Failed to {action}. Please try again.")
+
+
+def estimate_read_minutes(text: str) -> int:
+    """Estimate reading duration in minutes at ~190 wpm (minimum 1 min)."""
+    words = len((text or "").split())
+    return max(1, math.ceil(words / 190))
+
+
+def chunk_text(text: str, max_chars: int) -> list[str]:
+    """Split text into chunks at most max_chars long, preferring paragraph/sentence breaks."""
+    cleaned = text.strip()
+    if not cleaned:
+        return []
+    if len(cleaned) <= max_chars:
+        return [cleaned]
+
+    chunks: list[str] = []
+    paragraphs = re.split(r"\n+", cleaned)
+    current = ""
+
+    def flush() -> None:
+        nonlocal current
+        if current.strip():
+            chunks.append(current.strip())
+        current = ""
+
+    for para in paragraphs:
+        para = para.strip()
+        if not para:
+            continue
+        candidate = f"{current}\n{para}".strip() if current else para
+        if len(candidate) <= max_chars:
+            current = candidate
+            continue
+
+        flush()
+        if len(para) <= max_chars:
+            current = para
+            continue
+
+        sentences = re.split(r"(?<=[.!?।॥])\s+", para)
+        for sent in sentences:
+            sent = sent.strip()
+            if not sent:
+                continue
+            cand_s = f"{current} {sent}".strip() if current else sent
+            if len(cand_s) <= max_chars:
+                current = cand_s
+                continue
+            flush()
+            if len(sent) <= max_chars:
+                current = sent
+            else:
+                words = sent.split()
+                for word in words:
+                    if len(word) > max_chars:
+                        flush()
+                        for i in range(0, len(word), max_chars):
+                            chunks.append(word[i : i + max_chars])
+                        continue
+                    cand_w = f"{current} {word}".strip() if current else word
+                    if len(cand_w) <= max_chars:
+                        current = cand_w
+                    else:
+                        flush()
+                        current = word
+    flush()
+    return chunks
+
+
+def extract_json_object(raw: str) -> dict:
+    """Parse a JSON object from LLM text, tolerating markdown code fences."""
+    text = (raw or "").strip()
+    if not text:
+        raise ValueError("Empty response from model.")
+    fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
+    if fenced:
+        text = fenced.group(1)
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        start = text.find("{")
+        end = text.rfind("}")
+        if start == -1 or end == -1 or end <= start:
+            raise ValueError("Model response did not contain valid JSON.")
+        data = json.loads(text[start : end + 1])
+    if not isinstance(data, dict):
+        raise ValueError("Expected a JSON object from model.")
+    return data
+
+
+def clean_for_speech(text: str) -> str:
+    """Remove markdown symbols so Bulbul reads prose cleanly."""
+    cleaned = re.sub(r"[*_`#>]+", "", text)
+    cleaned = re.sub(r"^\s*[-•]\s*", "", cleaned, flags=re.MULTILINE)
+    cleaned = re.sub(r"\n+", ". ", cleaned)
+    cleaned = re.sub(r"\.\s*\.", ".", cleaned)
+    cleaned = re.sub(r"\s{2,}", " ", cleaned)
+    return cleaned.strip()
+
+
+def extract_pdf_text(file_bytes: bytes) -> tuple[str, int]:
+    """Extract plain text and page count from uploaded PDF bytes."""
+    if not file_bytes:
+        raise HTTPException(status_code=400, detail="The uploaded PDF file is empty.")
+    try:
+        reader = PdfReader(io.BytesIO(file_bytes))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Could not read this PDF file. It may be corrupted or invalid.")
+
+    if reader.is_encrypted:
+        try:
+            unlocked = reader.decrypt("")
+            if unlocked == 0:
+                raise HTTPException(status_code=400, detail="This PDF is password-protected. Please upload an unlocked PDF.")
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(status_code=400, detail="This PDF is password-protected. Please upload an unlocked PDF.")
+
+    pages_text: list[str] = []
+    for page in reader.pages:
+        try:
+            content = page.extract_text() or ""
+        except Exception:
+            content = ""
+        if content.strip():
+            pages_text.append(content.strip())
+
+    combined = "\n\n".join(pages_text).strip()
+    if not combined:
+        raise HTTPException(
+            status_code=400,
+            detail="No selectable text was found in this PDF. It may be scanned images — please paste text instead.",
+        )
+    return combined, len(reader.pages)
+
+
+def translate_single(
+    client: SarvamAI,
+    text: str,
+    source_language_code: str,
+    target_language_code: str,
+    mode: str,
+) -> str:
+    """Translate a single string via mayura:v1, chunking safely if >900 chars."""
+    stripped = (text or "").strip()
+    if not stripped:
+        return ""
+    if source_language_code == target_language_code:
+        return stripped
+    # Preserve paragraph breaks for multi-paragraph readings.
+    if "\n\n" in stripped:
+        paragraphs = [p.strip() for p in stripped.split("\n\n") if p.strip()]
+        translated_paras: list[str] = []
+        for para in paragraphs:
+            parts = []
+            for chunk in chunk_text(para, MAX_TRANSLATE_CHUNK):
+                res = client.text.translate(
+                    input=chunk,
+                    source_language_code=source_language_code,
+                    target_language_code=target_language_code,
+                    model=TRANSLATE_MODEL,
+                    mode=mode,
+                )
+                parts.append(res.translated_text.strip())
+            translated_paras.append(" ".join(parts))
+        return "\n\n".join(translated_paras)
+
+    chunks = chunk_text(stripped, MAX_TRANSLATE_CHUNK)
+    translated_parts: list[str] = []
+    for part in chunks:
+        res = client.text.translate(
+            input=part,
+            source_language_code=source_language_code,
+            target_language_code=target_language_code,
+            model=TRANSLATE_MODEL,
+            mode=mode,
+        )
+        translated_parts.append(res.translated_text.strip())
+    return " ".join(translated_parts)
+
+
+def parse_flashcards(raw_cards: object) -> list[Flashcard]:
+    flashcards: list[Flashcard] = []
+    if not isinstance(raw_cards, list):
+        return flashcards
+    for item in raw_cards:
+        if not isinstance(item, dict):
+            continue
+        q = str(item.get("question") or "").strip()
+        a = str(item.get("answer") or "").strip()
+        h = str(item.get("hint") or "").strip()
+        if q and a:
+            flashcards.append(Flashcard(question=q, answer=a, hint=h))
+        if len(flashcards) == 5:
+            break
+    return flashcards
+
+
+def parse_next_reads(raw_reads: object) -> list[NextRead]:
+    out: list[NextRead] = []
+    if not isinstance(raw_reads, list):
+        return out
+    for item in raw_reads:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or "").strip()
+        hook = str(item.get("hook") or "").strip()
+        if title:
+            out.append(NextRead(title=title[:120], hook=hook[:140]))
+        if len(out) == 3:
+            break
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Request / Response Schemas
+# ---------------------------------------------------------------------------
+
+
+class Flashcard(BaseModel):
+    question: str
+    answer: str
+    hint: str = ""
+
+
+class NextRead(BaseModel):
+    title: str
+    hook: str = ""
+
+
+class AnalyzeRequest(BaseModel):
+    title: str = Field(default="", max_length=200)
+    text: str = Field(..., min_length=40, max_length=120000)
+
+
+class AnalyzeResponse(BaseModel):
+    title: str
+    author_or_context: str = ""
+    key_concept: str
+    golden_quote: str
+    summary: list[str]
+    flashcards: list[Flashcard]
+    next_reads: list[NextRead] = Field(default_factory=list)
+    read_time_minutes: int = 1
+    truncated: bool
+    original_char_count: int
+    used_char_count: int
+
+
+class DiscoverRequest(BaseModel):
+    book_title: str = Field(..., min_length=2, max_length=180)
+    focus_topic: str = Field(default="", max_length=160)
+
+
+class DiscoverResponse(BaseModel):
+    title: str
+    author_or_context: str
+    reading_text: str
+    key_concept: str
+    golden_quote: str
+    summary: list[str]
+    flashcards: list[Flashcard]
+    next_reads: list[NextRead] = Field(default_factory=list)
+    read_time_minutes: int = 3
+
+
+class QuizQuestion(BaseModel):
+    question: str
+    options: list[str]
+    correct_index: int
+    explanation: str
+
+
+class QuizRequest(BaseModel):
+    title: str = Field(default="", max_length=200)
+    text: str = Field(..., min_length=40, max_length=120000)
+    language_code: str = Field(default="en-IN")
+
+
+class QuizResponse(BaseModel):
+    questions: list[QuizQuestion]
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    title: str = Field(default="", max_length=200)
+    text: str = Field(..., min_length=10, max_length=120000)
+    summary: list[str] = Field(default_factory=list)
+    messages: list[ChatMessage] = Field(..., min_length=1)
+    language_code: str = Field(default="en-IN")
+
+
+class ChatResponse(BaseModel):
+    reply: str
+
+
+class TranslateRequest(BaseModel):
+    target_language_code: str
+    source_language_code: str = "auto"
+    mode: Literal["formal", "modern-colloquial", "classic-colloquial", "code-mixed"] = "formal"
+    title: str = ""
+    key_concept: str = ""
+    golden_quote: str = ""
+    reading_text: str = ""
+    summary: list[str] = Field(default_factory=list)
+    flashcards: list[Flashcard] = Field(default_factory=list)
+
+
+class TranslateResponse(BaseModel):
+    language_code: str
+    mode: str
+    title: str
+    key_concept: str
+    golden_quote: str
+    reading_text: str
+    summary: list[str]
+    flashcards: list[Flashcard]
+
+
+class TTSRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=8000)
+    language_code: str = Field(default="en-IN")
+    speaker: str = Field(default="shubh")
+    pace: float = Field(default=1.0, ge=0.5, le=2.0)
+
+
+# ---------------------------------------------------------------------------
+# Routes
+# ---------------------------------------------------------------------------
+
+
+@app.get("/", include_in_schema=False)
+def serve_index() -> FileResponse:
+    index_path = STATIC_DIR / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=404, detail="Frontend file static/index.html not found.")
+    return FileResponse(str(index_path))
+
+
+@app.get("/api/health")
+def health_check() -> dict:
+    return {
+        "status": "ok",
+        "app": "grantha-ai",
+        "api_key_configured": bool(os.getenv("SARVAM_API_KEY", "").strip()),
+        "models": {
+            "chat": CHAT_MODEL,
+            "translate": TRANSLATE_MODEL,
+            "tts": TTS_MODEL,
+        },
+        "languages": [
+            {"code": code, **meta} for code, meta in LANGUAGES.items()
+        ],
+        "speakers": SPEAKERS,
+    }
+
+
+@app.post("/api/extract-pdf")
+async def extract_pdf(file: UploadFile = File(...)) -> dict:
+    filename = file.filename or "Uploaded Chapter.pdf"
+    if not filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Please upload a valid .pdf file.")
+
+    content = await file.read()
+    if len(content) > MAX_PDF_BYTES:
+        raise HTTPException(status_code=413, detail="PDF file exceeds the 10 MB limit.")
+
+    extracted, pages = extract_pdf_text(content)
+    truncated = len(extracted) > MAX_ANALYSIS_CHARS
+    suggested_title = Path(filename).stem.replace("_", " ").replace("-", " ").strip()[:120] or "Uploaded Chapter"
+
+    return {
+        "title": suggested_title,
+        "text": extracted,
+        "pages": pages,
+        "char_count": len(extracted),
+        "read_time_minutes": estimate_read_minutes(extracted),
+        "truncated": truncated,
+        "max_analysis_chars": MAX_ANALYSIS_CHARS,
+    }
+
+
+@app.post("/api/analyze", response_model=AnalyzeResponse)
+def analyze_chapter(payload: AnalyzeRequest) -> AnalyzeResponse:
+    client = get_sarvam_client()
+    raw_text = payload.text.strip()
+    original_len = len(raw_text)
+    if original_len < 40:
+        raise HTTPException(status_code=400, detail="Please provide at least a short paragraph (40+ characters).")
+
+    truncated = original_len > MAX_ANALYSIS_CHARS
+    passage = raw_text[:MAX_ANALYSIS_CHARS]
+    title_hint = payload.title.strip()
+
+    system_prompt = (
+        "You are grantha-ai, a warm, brilliant reading mentor who makes people fall in love with books. "
+        "Analyze the reader's passage and respond with STRICT JSON ONLY (no markdown, no commentary) "
+        "matching this exact schema:\n"
+        "{\n"
+        '  "title": "Concise 3-7 word chapter title (keep user title if provided)",\n'
+        '  "key_concept": "One crisp memorable sentence capturing the central thesis or mental model.",\n'
+        '  "golden_quote": "One vivid, highlight-worthy sentence grounded in the passage (under 24 words).",\n'
+        '  "summary": ["Bullet 1", "Bullet 2", "Bullet 3", "Bullet 4", "Bullet 5"],\n'
+        '  "flashcards": [\n'
+        '    {"question": "Active-recall question testing understanding or application", "answer": "Clear, concise answer grounded in the text (1-2 sentences)", "hint": "Brief 3-7 word memory cue"}\n'
+        "  ],\n"
+        '  "next_reads": [\n'
+        '    {"title": "Related well-known book title", "hook": "One short line (under 12 words) on why to read it next"}\n'
+        "  ]\n"
+        "}\n"
+        "Rules:\n"
+        "- Generate EXACTLY 5 sharp, memorable summary bullets (each under 28 words).\n"
+        "- Generate EXACTLY 5 active-recall flashcards testing comprehension, cause-effect, or application.\n"
+        "- Generate 3 real, well-known follow-up book recommendations in next_reads.\n"
+        "- Ground thesis, golden_quote, summary, and flashcards strictly in the provided passage.\n"
+        "- Write in clear, natural English so translation into Indian languages works cleanly."
+    )
+
+    user_prompt = (
+        f"Chapter title (if given): {title_hint or 'Infer a crisp title'}\n\n"
+        f"Passage:\n\"\"\"\n{passage}\n\"\"\""
+    )
+
+    try:
+        response = client.chat.completions(
+            model=CHAT_MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.35,
+            max_tokens=1900,
+        )
+        content = response.choices[0].message.content or ""
+        data = extract_json_object(content)
+    except (ValueError, json.JSONDecodeError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"The model returned an unexpected format ({exc}). Please try again.",
+        )
+    except Exception as exc:
+        raise handle_sarvam_error(exc, "analyze the chapter")
+
+    summary = [str(item).strip() for item in (data.get("summary") or []) if str(item).strip()][:5]
+    flashcards = parse_flashcards(data.get("flashcards"))
+    if not summary or not flashcards:
+        raise HTTPException(
+            status_code=502,
+            detail="Could not extract a complete summary and flashcards. Please try again with a clearer passage.",
+        )
+
+    final_title = title_hint or str(data.get("title") or "Untitled Chapter").strip()
+    key_concept = str(data.get("key_concept") or summary[0]).strip()
+    golden_quote = str(data.get("golden_quote") or key_concept).strip().strip('"“”')
+
+    return AnalyzeResponse(
+        title=final_title[:160],
+        author_or_context="From your reading",
+        key_concept=key_concept,
+        golden_quote=golden_quote,
+        summary=summary,
+        flashcards=flashcards,
+        next_reads=parse_next_reads(data.get("next_reads")),
+        read_time_minutes=estimate_read_minutes(raw_text),
+        truncated=truncated,
+        original_char_count=original_len,
+        used_char_count=len(passage),
+    )
+
+
+@app.post("/api/discover", response_model=DiscoverResponse)
+def discover_book(payload: DiscoverRequest) -> DiscoverResponse:
+    """Create a joyful, original 2-3 minute micro-chapter for any book or topic."""
+    client = get_sarvam_client()
+    book_title = payload.book_title.strip()
+    focus = payload.focus_topic.strip()
+
+    system_prompt = (
+        "You are grantha-ai, an inspiring literary guide that makes reading feel effortless and addictive. "
+        "Write an ORIGINAL, vivid, deeply engaging 2-3 minute micro-chapter explaining the core ideas of the "
+        "requested book or topic in your own words (never reproduce copyrighted passages verbatim). "
+        "Respond with STRICT JSON ONLY (no markdown, no commentary) matching this exact schema:\n"
+        "{\n"
+        '  "title": "Exact Book Title — Memorable Subtitle",\n'
+        '  "author_or_context": "Author Name (or Topic domain)",\n'
+        '  "reading_text": "4 crisp, warm, story-driven paragraphs separated by \\n\\n (~320-400 words total). Make it a joy to read with concrete examples and a memorable closing line.",\n'
+        '  "key_concept": "One crisp memorable sentence capturing the central thesis.",\n'
+        '  "golden_quote": "One original, highlight-worthy takeaway line (under 22 words).",\n'
+        '  "summary": ["Bullet 1", "Bullet 2", "Bullet 3", "Bullet 4", "Bullet 5"],\n'
+        '  "flashcards": [\n'
+        '    {"question": "Active-recall question", "answer": "Concise 1-2 sentence answer", "hint": "Brief 3-7 word cue"}\n'
+        "  ],\n"
+        '  "next_reads": [\n'
+        '    {"title": "Real related book title", "hook": "Under 12 words on why to read it next"}\n'
+        "  ]\n"
+        "}\n"
+        "Rules:\n"
+        "- Make reading_text genuinely captivating, clear, and accessible.\n"
+        "- Generate EXACTLY 5 summary bullets, EXACTLY 5 flashcards, and 3 next_reads.\n"
+        "- Use clear English so translation into 10 Indian languages stays crisp and accurate."
+    )
+
+    user_prompt = f"Book or topic: {book_title}" + (f"\nFocus angle: {focus}" if focus else "")
+
+    try:
+        response = client.chat.completions(
+            model=CHAT_MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.5,
+            max_tokens=2600,
+        )
+        content = response.choices[0].message.content or ""
+        data = extract_json_object(content)
+    except (ValueError, json.JSONDecodeError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"The model returned an unexpected format ({exc}). Please try again.",
+        )
+    except Exception as exc:
+        raise handle_sarvam_error(exc, "generate this micro-chapter")
+
+    reading_text = str(data.get("reading_text") or "").strip()
+    summary = [str(item).strip() for item in (data.get("summary") or []) if str(item).strip()][:5]
+    flashcards = parse_flashcards(data.get("flashcards"))
+
+    if not reading_text or not summary or not flashcards:
+        raise HTTPException(
+            status_code=502,
+            detail="Could not generate a complete micro-chapter. Please try another book title or retry.",
+        )
+
+    final_title = str(data.get("title") or book_title).strip()
+    author_ctx = str(data.get("author_or_context") or "Curated Micro-Chapter").strip()
+    key_concept = str(data.get("key_concept") or summary[0]).strip()
+    golden_quote = str(data.get("golden_quote") or key_concept).strip().strip('"“”')
+
+    return DiscoverResponse(
+        title=final_title[:160],
+        author_or_context=author_ctx[:100],
+        reading_text=reading_text,
+        key_concept=key_concept,
+        golden_quote=golden_quote,
+        summary=summary,
+        flashcards=flashcards,
+        next_reads=parse_next_reads(data.get("next_reads")),
+        read_time_minutes=estimate_read_minutes(reading_text),
+    )
+
+
+@app.post("/api/quiz", response_model=QuizResponse)
+def generate_quiz(payload: QuizRequest) -> QuizResponse:
+    """Generate a crisp 4-question multiple-choice recall quiz grounded in the chapter."""
+    client = get_sarvam_client()
+    lang_code = payload.language_code if payload.language_code in LANGUAGES else "en-IN"
+    lang_name = LANGUAGES[lang_code]["name"]
+    passage = payload.text.strip()[:MAX_CHAT_CONTEXT_CHARS]
+
+    lang_rule = (
+        f"Write every question, option, and explanation in natural {lang_name} ({lang_code})."
+        if lang_code != "en-IN"
+        else "Write every question, option, and explanation in crisp, clear English."
+    )
+
+    system_prompt = (
+        "You are grantha-ai, creating a fun, rewarding reading quiz to lock ideas into memory. "
+        "Respond with STRICT JSON ONLY matching this schema:\n"
+        "{\n"
+        '  "questions": [\n'
+        '    {"question": "Thoughtful question", "options": ["A", "B", "C", "D"], "correct_index": 0, "explanation": "Short friendly explanation (1 sentence)"}\n'
+        "  ]\n"
+        "}\n"
+        "Rules:\n"
+        "- Generate EXACTLY 4 multiple-choice questions strictly grounded in the text.\n"
+        "- Each question must have EXACTLY 4 plausible, distinct options.\n"
+        "- Vary correct_index across 0, 1, 2, 3.\n"
+        f"- {lang_rule}"
+    )
+
+    try:
+        response = client.chat.completions(
+            model=CHAT_MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": f"Chapter: {payload.title}\n\nText:\n\"\"\"\n{passage}\n\"\"\""},
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.4,
+            max_tokens=1400,
+        )
+        data = extract_json_object(response.choices[0].message.content or "")
+    except (ValueError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=502, detail=f"Could not parse quiz ({exc}). Please retry.")
+    except Exception as exc:
+        raise handle_sarvam_error(exc, "generate the quiz")
+
+    questions: list[QuizQuestion] = []
+    for item in (data.get("questions") or []):
+        if not isinstance(item, dict):
+            continue
+        q = str(item.get("question") or "").strip()
+        opts = [str(o).strip() for o in (item.get("options") or []) if str(o).strip()][:4]
+        try:
+            cidx = int(item.get("correct_index", 0))
+        except (TypeError, ValueError):
+            cidx = 0
+        exp = str(item.get("explanation") or "").strip()
+        if q and len(opts) == 4 and 0 <= cidx < 4:
+            questions.append(QuizQuestion(question=q, options=opts, correct_index=cidx, explanation=exp))
+        if len(questions) == 4:
+            break
+
+    if not questions:
+        raise HTTPException(status_code=502, detail="Could not generate quiz questions. Please try again.")
+
+    return QuizResponse(questions=questions)
+
+
+@app.post("/api/chat", response_model=ChatResponse)
+def chat_with_chapter(payload: ChatRequest) -> ChatResponse:
+    client = get_sarvam_client()
+    lang_code = payload.language_code if payload.language_code in LANGUAGES else "en-IN"
+    lang_name = LANGUAGES[lang_code]["name"]
+
+    passage = payload.text.strip()[:MAX_CHAT_CONTEXT_CHARS]
+    summary_block = "\n".join(f"- {b}" for b in payload.summary[:5])
+
+    lang_instruction = (
+        f"Respond in clear, natural {lang_name} ({lang_code}) unless the user explicitly asks for another language."
+        if lang_code != "en-IN"
+        else "Respond in clear, concise English (or match the language the user writes in)."
+    )
+
+    system_prompt = (
+        "You are grantha-ai, a warm and insightful reading companion helping the user deeply understand and enjoy a chapter. "
+        "Answer questions strictly grounded in the chapter text below. "
+        "If something is not covered in the passage, say so honestly and briefly connect back to what the passage does discuss. "
+        "Keep answers concise (2-5 sentences or tight bullets), vivid, and memorable. "
+        f"{lang_instruction}\n\n"
+        f"Chapter Title: {payload.title.strip() or 'Untitled Chapter'}\n"
+        + (f"Key Takeaways:\n{summary_block}\n\n" if summary_block else "\n")
+        + f"Passage:\n\"\"\"\n{passage}\n\"\"\""
+    )
+
+    recent_messages = payload.messages[-12:]
+    api_messages = [{"role": "system", "content": system_prompt}] + [
+        {"role": m.role, "content": m.content.strip()} for m in recent_messages
+    ]
+
+    try:
+        response = client.chat.completions(
+            model=CHAT_MODEL,
+            messages=api_messages,
+            temperature=0.5,
+            max_tokens=700,
+        )
+        reply = (response.choices[0].message.content or "").strip()
+        if not reply:
+            raise HTTPException(status_code=502, detail="The model returned an empty reply. Please try again.")
+        return ChatResponse(reply=reply)
+    except Exception as exc:
+        raise handle_sarvam_error(exc, "answer your question")
+
+
+@app.post("/api/translate", response_model=TranslateResponse)
+def translate_study_pack(payload: TranslateRequest) -> TranslateResponse:
+    target = payload.target_language_code
+    if target not in LANGUAGES:
+        raise HTTPException(status_code=400, detail=f"Unsupported target language code: {target}")
+
+    source = payload.source_language_code
+    if source != "auto" and source not in LANGUAGES:
+        raise HTTPException(status_code=400, detail=f"Unsupported source language code: {source}")
+
+    if source == target:
+        return TranslateResponse(
+            language_code=target,
+            mode=payload.mode,
+            title=payload.title,
+            key_concept=payload.key_concept,
+            golden_quote=payload.golden_quote,
+            reading_text=payload.reading_text,
+            summary=payload.summary,
+            flashcards=payload.flashcards,
+        )
+
+    client = get_sarvam_client()
+
+    jobs: list[tuple[str, str]] = []
+    if payload.title.strip():
+        jobs.append(("title", payload.title))
+    if payload.key_concept.strip():
+        jobs.append(("key_concept", payload.key_concept))
+    if payload.golden_quote.strip():
+        jobs.append(("golden_quote", payload.golden_quote))
+    if payload.reading_text.strip() and len(payload.reading_text) <= MAX_TRANSLATE_READING_CHARS:
+        jobs.append(("reading_text", payload.reading_text))
+    for i, bullet in enumerate(payload.summary):
+        jobs.append((f"summary:{i}", bullet))
+    for i, card in enumerate(payload.flashcards):
+        jobs.append((f"card_q:{i}", card.question))
+        jobs.append((f"card_a:{i}", card.answer))
+        if card.hint.strip():
+            jobs.append((f"card_h:{i}", card.hint))
+
+    if not jobs:
+        return TranslateResponse(
+            language_code=target,
+            mode=payload.mode,
+            title=payload.title,
+            key_concept=payload.key_concept,
+            golden_quote=payload.golden_quote,
+            reading_text=payload.reading_text,
+            summary=[],
+            flashcards=[],
+        )
+
+    results: dict[str, str] = {}
+    try:
+        with ThreadPoolExecutor(max_workers=5) as executor:
+            future_map = {
+                key: executor.submit(translate_single, client, val, source, target, payload.mode)
+                for key, val in jobs
+            }
+            for key, fut in future_map.items():
+                results[key] = fut.result()
+    except Exception as exc:
+        raise handle_sarvam_error(exc, "translate content")
+
+    translated_summary = [
+        results.get(f"summary:{i}", bullet) for i, bullet in enumerate(payload.summary)
+    ]
+    translated_cards = [
+        Flashcard(
+            question=results.get(f"card_q:{i}", card.question),
+            answer=results.get(f"card_a:{i}", card.answer),
+            hint=results.get(f"card_h:{i}", card.hint) if card.hint.strip() else "",
+        )
+        for i, card in enumerate(payload.flashcards)
+    ]
+
+    return TranslateResponse(
+        language_code=target,
+        mode=payload.mode,
+        title=results.get("title", payload.title),
+        key_concept=results.get("key_concept", payload.key_concept),
+        golden_quote=results.get("golden_quote", payload.golden_quote),
+        reading_text=results.get("reading_text", payload.reading_text),
+        summary=translated_summary,
+        flashcards=translated_cards,
+    )
+
+
+@app.post("/api/tts")
+def synthesize_speech(payload: TTSRequest) -> Response:
+    client = get_sarvam_client()
+    lang_code = payload.language_code if payload.language_code in LANGUAGES else "en-IN"
+    speaker = payload.speaker if payload.speaker in VALID_SPEAKER_IDS else "shubh"
+    pace = max(0.5, min(2.0, float(payload.pace)))
+
+    speech_text = clean_for_speech(payload.text)
+    if not speech_text:
+        raise HTTPException(status_code=400, detail="No readable text provided for audio synthesis.")
+
+    chunks = chunk_text(speech_text, MAX_TTS_CHUNK)
+    audio_segments: list[bytes] = []
+
+    try:
+        for chunk in chunks:
+            tts_resp = client.text_to_speech.convert(
+                text=chunk,
+                language_code=lang_code,
+                speaker=speaker,
+                pace=pace,
+                model=TTS_MODEL,
+                output_audio_codec="mp3",
+            )
+            if not tts_resp.audios:
+                raise HTTPException(status_code=502, detail="Sarvam TTS returned no audio data.")
+            audio_segments.append(base64.b64decode(tts_resp.audios[0]))
+    except Exception as exc:
+        raise handle_sarvam_error(exc, "generate audio")
+
+    return Response(
+        content=b"".join(audio_segments),
+        media_type="audio/mpeg",
+        headers={
+            "Cache-Control": "no-store",
+            "X-Sarvam-Model": TTS_MODEL,
+            "X-Sarvam-Language": lang_code,
+            "X-Sarvam-Speaker": speaker,
+        },
+    )
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=True)

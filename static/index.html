@@ -1,0 +1,2656 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>grantha-ai — Read More, Remember Effortlessly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Gurmukhi:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&family=Noto+Sans+Malayalam:wght@400;500;600&family=Noto+Sans+Oriya:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ["Newsreader", "Georgia", "serif"],
+            sans: [
+              "Inter",
+              "Noto Sans Devanagari",
+              "Noto Sans Kannada",
+              "Noto Sans Tamil",
+              "Noto Sans Telugu",
+              "Noto Sans Malayalam",
+              "Noto Sans Bengali",
+              "Noto Sans Gujarati",
+              "Noto Sans Gurmukhi",
+              "Noto Sans Oriya",
+              "system-ui",
+              "sans-serif",
+            ],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root,
+    html[data-theme="paper"] {
+      --bg: #faf6ef;
+      --bg-glow: rgba(234, 88, 12, 0.08);
+      --bg-glow-2: rgba(67, 56, 202, 0.06);
+      --surface: #ffffff;
+      --surface-soft: #f4efe6;
+      --surface-tint: #fff7ed;
+      --header-bg: rgba(250, 246, 239, 0.88);
+      --border: #e6dfd3;
+      --border-strong: #d5cbb9;
+      --text: #1c1917;
+      --text-muted: #5c554c;
+      --accent: #c2410c;
+      --accent-hover: #9a3412;
+      --accent-soft: #ffedd5;
+      --accent-text: #9a3412;
+      --recall: #3730a3;
+      --recall-bg: #eef2ff;
+      --recall-border: #c7d2fe;
+      --recall-card-back: #1e1b4b;
+      --shadow: 0 10px 30px -18px rgba(28, 25, 23, 0.22);
+      --shadow-sm: 0 2px 10px -4px rgba(28, 25, 23, 0.08);
+    }
+
+    html[data-theme="sepia"] {
+      --bg: #f1e6d2;
+      --bg-glow: rgba(180, 83, 9, 0.1);
+      --bg-glow-2: rgba(120, 53, 15, 0.06);
+      --surface: #faf3e5;
+      --surface-soft: #e9dcc4;
+      --surface-tint: #f5e6cf;
+      --header-bg: rgba(241, 230, 210, 0.9);
+      --border: #dbcab0;
+      --border-strong: #c8b291;
+      --text: #2c2015;
+      --text-muted: #69543e;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fde6c4;
+      --accent-text: #7c2d12;
+      --recall: #4338ca;
+      --recall-bg: #eee8f5;
+      --recall-border: #cfc4e6;
+      --recall-card-back: #2d2218;
+      --shadow: 0 10px 30px -18px rgba(44, 32, 21, 0.28);
+      --shadow-sm: 0 2px 10px -4px rgba(44, 32, 21, 0.1);
+    }
+
+    html[data-theme="night"] {
+      --bg: #121110;
+      --bg-glow: rgba(234, 88, 12, 0.11);
+      --bg-glow-2: rgba(99, 102, 241, 0.09);
+      --surface: #1b1917;
+      --surface-soft: #25221f;
+      --surface-tint: #2a1e16;
+      --header-bg: rgba(18, 17, 16, 0.88);
+      --border: #2f2b26;
+      --border-strong: #433d35;
+      --text: #f0ebe2;
+      --text-muted: #aba194;
+      --accent: #f97316;
+      --accent-hover: #fb923c;
+      --accent-soft: #3a2315;
+      --accent-text: #fdba74;
+      --recall: #818cf8;
+      --recall-bg: #1f2038;
+      --recall-border: #373968;
+      --recall-card-back: #252354;
+      --shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.65);
+      --shadow-sm: 0 2px 12px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% 0%, var(--bg-glow), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 90% 10%, var(--bg-glow-2), transparent 68%);
+      background-attachment: fixed;
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .surface-elevated {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .surface-soft {
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .surface-tint {
+      background-color: var(--surface-tint);
+      border: 1px solid var(--border);
+    }
+    .border-theme {
+      border-color: var(--border);
+    }
+    .text-theme {
+      color: var(--text);
+    }
+    .text-muted {
+      color: var(--text-muted);
+    }
+    .btn-accent {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+    .accent-pill {
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .recall-surface {
+      background-color: var(--recall-bg);
+      border: 1px solid var(--recall-border);
+    }
+    .recall-back {
+      background-color: var(--recall-card-back);
+      border: 1px solid var(--recall-card-back);
+      color: #f8fafc;
+    }
+    .indic-text {
+      line-height: 1.76;
+    }
+
+    /* Cloth-bound book cover effect */
+    .book-card {
+      position: relative;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+      box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.32), inset 6px 0 12px rgba(255, 255, 255, 0.08);
+    }
+    .book-card::before {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .book-card:hover {
+      transform: translateY(-4px) rotate(-0.6deg);
+      box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.38), inset 6px 0 12px rgba(255, 255, 255, 0.12);
+    }
+
+    /* Hero featured book 3D stack */
+    .featured-book {
+      box-shadow:
+        6px 6px 0 -1px var(--surface),
+        6px 6px 0 0 var(--border-strong),
+        11px 11px 0 -1px var(--surface-soft),
+        11px 11px 0 0 var(--border-strong),
+        0 20px 38px -18px rgba(0, 0, 0, 0.42);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .featured-book:hover {
+      transform: translateY(-3px);
+    }
+
+    /* 3D Flashcard Flip */
+    .perspective {
+      perspective: 1200px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.45; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot {
+      animation: bounceDot 1.2s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes eqPulse {
+      0%, 100% { height: 28%; }
+      50% { height: 95%; }
+    }
+    .eq-bar {
+      animation: eqPulse 0.9s infinite ease-in-out;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow {
+      animation: spinSlow 1.1s linear infinite;
+    }
+
+    input, textarea, select {
+      color: var(--text);
+    }
+    input::placeholder, textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+    select option {
+      background-color: var(--surface);
+      color: var(--text);
+    }
+
+    /* Custom slim scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    /* Drop cap for Read Mode */
+    .drop-cap::first-letter {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 3.1em;
+      font-weight: 600;
+      float: left;
+      line-height: 0.85;
+      margin-right: 0.14em;
+      margin-top: 0.06em;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 z-[70] pointer-events-none hidden"></canvas>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md border-b border-theme" style="background-color: var(--header-bg);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button id="brandBtn" type="button" class="flex items-center gap-2.5 text-left group shrink-0">
+        <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center shadow-sm transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-serif text-xl sm:text-[22px] font-bold tracking-tight text-theme">grantha-ai</span>
+            <span class="hidden sm:inline-flex text-[10px] font-semibold px-1.5 py-0.5 rounded-full accent-pill">ग्रन्थ</span>
+          </div>
+          <p class="text-[10px] text-muted hidden md:block">Read freely. Remember in 10 Indian languages.</p>
+        </div>
+      </button>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Theme Toggle (Paper / Sepia / Night) -->
+        <div class="hidden sm:flex items-center p-0.5 rounded-full surface-soft" role="group" aria-label="Reading theme">
+          <button type="button" data-theme-btn="paper" title="Ivory Paper theme" class="theme-btn px-2 py-1 rounded-full text-xs transition">☀️</button>
+          <button type="button" data-theme-btn="sepia" title="Warm Sepia theme" class="theme-btn px-2 py-1 rounded-full text-xs transition">📜</button>
+          <button type="button" data-theme-btn="night" title="Night Reading theme" class="theme-btn px-2 py-1 rounded-full text-xs transition">🌙</button>
+        </div>
+
+        <!-- Mobile theme cycle button -->
+        <button id="themeCycleBtn" type="button" class="sm:hidden w-8 h-8 rounded-full surface flex items-center justify-center text-sm" title="Switch theme">☀️</button>
+
+        <!-- Streak & XP Pill -->
+        <button
+          id="streakBtn"
+          type="button"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-full surface hover:opacity-90 transition text-xs sm:text-sm font-medium"
+          title="View reading streak, XP & daily goal"
+        >
+          <span aria-hidden="true">🔥</span>
+          <span id="headerStreakText" class="font-bold text-theme">0d</span>
+          <span class="text-muted hidden md:inline">•</span>
+          <span class="hidden md:inline-flex items-center gap-1 font-semibold" style="color: var(--accent-text);">
+            <span>⚡</span>
+            <span id="headerXpText">0 XP</span>
+          </span>
+        </button>
+
+        <!-- Library & Quotes -->
+        <button
+          id="libraryBtn"
+          type="button"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-full surface hover:opacity-90 transition text-xs sm:text-sm font-medium"
+        >
+          <svg class="w-4 h-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span class="hidden sm:inline">Shelf</span>
+          <span id="libraryCountBadge" class="text-[11px] px-1.5 py-0.5 rounded-full surface-soft text-muted font-semibold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thin Reading Progress Bar (active in Read mode) -->
+    <div id="readingProgressTrack" class="hidden h-[3px] w-full" style="background-color: var(--border);">
+      <div id="readingProgressFill" class="h-full transition-all duration-150" style="width: 0%; background-color: var(--accent);"></div>
+    </div>
+  </header>
+
+  <!-- API Warning Banner -->
+  <div id="apiWarningBanner" class="hidden bg-amber-100 border-b border-amber-300 text-amber-950 px-4 py-2 text-sm">
+    <div class="max-w-6xl mx-auto flex items-center gap-2">
+      <span class="font-semibold">Setup needed:</span>
+      <span><code>SARVAM_API_KEY</code> is not configured on the server yet. Add it to <code>.env</code> and restart.</span>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+    <!-- ==================== DISCOVER / HOME VIEW ==================== -->
+    <section id="homeSection" class="space-y-8 animate-fade-up">
+      <!-- Hero Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Pitch + Instant Book Bar -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full surface text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full" style="background-color: var(--accent);"></span>
+            <span class="text-muted">Sarvam AI Hackathon · Read More Books</span>
+          </div>
+
+          <h1 class="font-serif text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-theme">
+            Fall in love with reading — <span class="italic" style="color: var(--accent);">3 minutes</span> at a time.
+          </h1>
+
+          <p class="text-sm sm:text-base text-muted max-w-xl leading-relaxed">
+            No copying, no hunting for PDFs. Tap any book below or type a title to read a captivating micro-chapter, flip flashcards, take a quick quiz, translate across <strong class="text-theme">10 Indian languages</strong>, and listen hands-free.
+          </p>
+
+          <!-- Zero-Friction Instant Book Search Bar -->
+          <form id="discoverForm" class="surface-elevated rounded-2xl p-2 flex flex-col sm:flex-row gap-2 max-w-xl">
+            <div class="flex-1 flex items-center gap-2.5 px-3">
+              <svg class="w-5 h-5 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input
+                id="discoverInput"
+                type="text"
+                maxlength="160"
+                placeholder='Type any book (e.g., "Ikigai", "Sapiens", "Gita")...'
+                class="w-full py-2 bg-transparent focus:outline-none text-sm sm:text-[15px]"
+              />
+            </div>
+            <button
+              id="discoverBtn"
+              type="submit"
+              class="btn-accent px-5 py-2.5 rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 shrink-0 shadow-sm transition disabled:opacity-60"
+            >
+              <span>Read Now</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <!-- One-tap quick topic pills -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-muted font-medium">Quick picks:</span>
+            <button type="button" data-quick-book="Ikigai by Héctor García" class="quick-pill px-3 py-1 rounded-full surface hover:opacity-85 text-theme font-medium transition">Ikigai</button>
+            <button type="button" data-quick-book="Sapiens by Yuval Noah Harari" class="quick-pill px-3 py-1 rounded-full surface hover:opacity-85 text-theme font-medium transition">Sapiens</button>
+            <button type="button" data-quick-book="The Alchemist by Paulo Coelho" class="quick-pill px-3 py-1 rounded-full surface hover:opacity-85 text-theme font-medium transition">The Alchemist</button>
+            <button type="button" data-quick-book="Meditations by Marcus Aurelius" class="quick-pill px-3 py-1 rounded-full surface hover:opacity-85 text-theme font-medium transition">Meditations</button>
+          </div>
+        </div>
+
+        <!-- Right: Daily 3-Minute Pick Card -->
+        <div class="lg:col-span-5 flex justify-center lg:justify-end">
+          <button
+            id="dailyPickCard"
+            type="button"
+            class="featured-book w-full max-w-sm text-left rounded-2xl p-6 sm:p-7 text-white relative overflow-hidden"
+            style="background: linear-gradient(145deg, #2b1d14 0%, #6b2d12 58%, #9a3412 100%);"
+          >
+            <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 blur-xl"></div>
+            <div class="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-widest text-orange-100/90 mb-6">
+              <span>Today's Pick</span>
+              <span class="px-2 py-0.5 rounded-full bg-white/15">+30 XP</span>
+            </div>
+
+            <p id="dailyPickTag" class="text-xs font-medium text-orange-200 mb-1"></p>
+            <h2 id="dailyPickTitle" class="font-serif text-2xl sm:text-3xl font-semibold leading-tight mb-2"></h2>
+            <p id="dailyPickAuthor" class="text-sm text-orange-100/80 mb-5"></p>
+            <p id="dailyPickHook" class="text-xs sm:text-sm text-white/85 leading-relaxed mb-6"></p>
+
+            <div class="flex items-center justify-between pt-4 border-t border-white/15 text-xs font-semibold">
+              <span class="flex items-center gap-1.5 text-orange-100">
+                <span>⏱</span> 3 min micro-chapter
+              </span>
+              <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white text-stone-900 shadow-sm">
+                Start Reading →
+              </span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Goal Mini Progress Strip -->
+      <div class="surface rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="goalEmoji" class="w-10 h-10 rounded-xl accent-pill flex items-center justify-center text-lg shrink-0">📖</div>
+          <div>
+            <p class="text-sm font-semibold text-theme" id="goalTitleText">Daily Goal: 0 of 1 chapter read today</p>
+            <p class="text-xs text-muted" id="goalSubText">Level 1 · Page Starter — earn XP to unlock your next reader badge</p>
+          </div>
+        </div>
+        <div class="w-full sm:w-48">
+          <div class="flex justify-between text-[11px] text-muted mb-1">
+            <span id="xpLevelLabel">Lv. 1</span>
+            <span id="xpNextLabel">0 / 100 XP</span>
+          </div>
+          <div class="h-2 rounded-full surface-soft overflow-hidden">
+            <div id="xpProgressBar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: linear-gradient(90deg, #ea580c, #f59e0b);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Curated 1-Click Starter Shelf -->
+      <div class="space-y-4">
+        <div class="flex items-end justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-2xl font-semibold text-theme">Tap a book & dive right in</h2>
+            <p class="text-xs sm:text-sm text-muted">Curated starter shelf — zero manual pasting required.</p>
+          </div>
+          <button id="surpriseMeBtn" type="button" class="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl surface hover:opacity-85 transition shrink-0" style="color: var(--accent-text);">
+            🎲 Surprise Me
+          </button>
+        </div>
+
+        <div id="starterShelf" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Bring Your Own Text / PDF (Clean Collapsible Section) -->
+      <section class="surface rounded-3xl overflow-hidden">
+        <button
+          id="toggleOwnTextBtn"
+          type="button"
+          class="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:opacity-90 transition"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl surface-soft flex items-center justify-center text-base shrink-0">📄</div>
+            <div>
+              <p class="text-sm sm:text-base font-semibold text-theme">Have your own book excerpt or PDF?</p>
+              <p class="text-xs text-muted">Paste text or drop a PDF chapter — we'll summarize, quiz, translate & narrate it.</p>
+            </div>
+          </div>
+          <span id="ownTextChevron" class="text-xs font-semibold px-3 py-1.5 rounded-full surface-soft text-theme shrink-0">Open ↓</span>
+        </button>
+
+        <div id="ownTextPanel" class="hidden border-t border-theme p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="inline-flex p-1 rounded-xl surface-soft self-start" role="tablist">
+              <button id="tabPaste" type="button" role="tab" class="px-4 py-1.5 rounded-lg text-sm font-semibold surface text-theme transition">Paste Text</button>
+              <button id="tabPdf" type="button" role="tab" class="px-4 py-1.5 rounded-lg text-sm font-medium text-muted hover:opacity-100 transition">Drop PDF</button>
+            </div>
+            <input
+              id="titleInput"
+              type="text"
+              maxlength="160"
+              placeholder="Optional title (e.g., Atomic Habits — Ch. 2)"
+              class="flex-1 px-4 py-2 rounded-xl surface-soft focus:outline-none focus:ring-2 focus:ring-orange-500/30 text-sm"
+            />
+          </div>
+
+          <!-- Paste Panel -->
+          <div id="pastePanel">
+            <textarea
+              id="passageInput"
+              rows="6"
+              placeholder="Paste any passage, chapter, or article here (English or any Indian language)..."
+              class="w-full p-4 rounded-2xl surface-soft focus:outline-none focus:ring-2 focus:ring-orange-500/30 text-sm leading-relaxed resize-y"
+            ></textarea>
+            <div class="flex items-center justify-between mt-1.5 text-xs text-muted">
+              <span id="charCountLabel">0 characters • ~0 min read</span>
+              <span>Auto-trimmed to 16,000 characters for fast results</span>
+            </div>
+          </div>
+
+          <!-- PDF Drop Panel -->
+          <div id="pdfPanel" class="hidden">
+            <label
+              id="pdfDropZone"
+              for="pdfFileInput"
+              class="flex flex-col items-center justify-center gap-2 p-9 rounded-2xl border-2 border-dashed border-theme surface-soft hover:border-orange-500/60 cursor-pointer transition text-center"
+            >
+              <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" class="sr-only" />
+              <div class="w-11 h-11 rounded-2xl accent-pill flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <p class="text-sm font-semibold text-theme">Drop a PDF chapter here or click to browse</p>
+              <p class="text-xs text-muted">Text-selectable PDFs up to 10 MB • Auto-extracts in seconds</p>
+            </label>
+            <div id="pdfStatus" class="hidden mt-3 px-4 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 border">
+              <span id="pdfStatusText"></span>
+              <button id="viewExtractedBtn" type="button" class="underline font-semibold">Edit text</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs text-muted cursor-pointer">
+              <input id="autoAnalyzePdf" type="checkbox" checked class="rounded accent-orange-600" />
+              Auto-start reading right after PDF upload
+            </label>
+            <button
+              id="analyzeBtn"
+              type="button"
+              class="btn-accent inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition disabled:opacity-60"
+            >
+              <span id="analyzeBtnText">Turn into Study Pack →</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== LOADING OVERLAY STATE ==================== -->
+    <section id="loadingSection" class="hidden py-20 text-center space-y-5 animate-fade-up">
+      <div class="w-16 h-16 mx-auto rounded-2xl accent-pill flex items-center justify-center relative">
+        <svg class="w-8 h-8 spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+        </svg>
+      </div>
+      <div class="space-y-1">
+        <h2 id="loadingTitle" class="font-serif text-2xl sm:text-3xl font-semibold text-theme">Crafting your chapter...</h2>
+        <p id="loadingSubtitle" class="text-sm text-muted">Building your reading, 5 key takeaways, and active-recall flashcards via Sarvam AI.</p>
+      </div>
+    </section>
+
+    <!-- ==================== IMMERSIVE STUDY STUDIO ==================== -->
+    <section id="studySection" class="hidden space-y-5 animate-fade-up">
+      <!-- Top Control Card -->
+      <div class="surface rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <button id="backHomeBtn" type="button" class="text-xs font-semibold text-muted hover:opacity-100 transition inline-flex items-center gap-1">
+                ← Shelf
+              </button>
+              <span class="text-muted text-xs">•</span>
+              <span id="activeLangChip" class="text-[11px] font-semibold px-2 py-0.5 rounded-full recall-surface" style="color: var(--recall);">English</span>
+              <span id="readTimeChip" class="text-[11px] font-medium px-2 py-0.5 rounded-full surface-soft text-muted">3 min read</span>
+              <span id="truncatedChip" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">First 16k chars</span>
+              <span id="chapterDoneChip" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Read ✓</span>
+            </div>
+            <h2 id="studyTitle" class="font-serif text-2xl sm:text-3xl font-semibold text-theme leading-snug indic-text"></h2>
+            <p id="studyAuthor" class="text-xs sm:text-sm text-muted mt-0.5"></p>
+          </div>
+
+          <!-- Cozy Controls: Rain Ambience -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="rainToggleBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl surface-soft hover:opacity-90 text-xs font-medium text-theme transition"
+              title="Toggle gentle rain ambience while reading"
+            >
+              <span id="rainIcon">🌧️</span>
+              <span id="rainLabel">Rain Off</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Language + Audio Control Strip -->
+        <div class="pt-3 border-t border-theme flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <!-- Mayura 10 Indian Languages -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Language</span>
+            <select
+              id="langSelect"
+              class="px-3 py-1.5 rounded-xl surface-soft text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500/30"
+            ></select>
+            <select
+              id="modeSelect"
+              title="Mayura translation tone"
+              class="px-2.5 py-1.5 rounded-xl surface-soft text-xs font-medium text-muted focus:outline-none"
+            >
+              <option value="formal">Formal</option>
+              <option value="modern-colloquial">Colloquial</option>
+              <option value="code-mixed">Code-mixed</option>
+            </select>
+            <button
+              id="translateBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-white text-xs font-semibold transition disabled:opacity-60"
+              style="background-color: var(--recall);"
+            >
+              <span id="translateBtnText">Translate</span>
+            </button>
+          </div>
+
+          <!-- Bulbul Audio Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="speakerSelect" title="Bulbul voice" class="px-2.5 py-1.5 rounded-xl surface-soft text-xs font-medium text-muted focus:outline-none"></select>
+            <select id="paceSelect" title="Speed" class="px-2 py-1.5 rounded-xl surface-soft text-xs font-medium text-muted focus:outline-none">
+              <option value="0.85">0.85x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.15">1.15x</option>
+              <option value="1.3">1.3x</option>
+            </select>
+            <button
+              id="listenMainBtn"
+              type="button"
+              class="btn-accent inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm transition disabled:opacity-60"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <span id="listenMainBtnText">Listen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Audio Player -->
+        <div id="audioPlayerBar" class="hidden pt-1">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-2.5 rounded-xl surface-tint">
+            <div class="flex items-center gap-2 shrink-0">
+              <div id="eqBars" class="flex items-end gap-0.5 h-4 w-4">
+                <span class="eq-bar w-0.5 rounded-full h-1/3" style="background-color: var(--accent);"></span>
+                <span class="eq-bar w-0.5 rounded-full h-2/3" style="background-color: var(--accent);"></span>
+                <span class="eq-bar w-0.5 rounded-full h-1/2" style="background-color: var(--accent);"></span>
+                <span class="eq-bar w-0.5 rounded-full h-3/4" style="background-color: var(--accent);"></span>
+              </div>
+              <span id="audioLabel" class="text-xs font-semibold" style="color: var(--accent-text);">Playing</span>
+            </div>
+            <audio id="audioElement" controls class="w-full h-8"></audio>
+          </div>
+        </div>
+      </div>
+
+      <!-- Studio Navigation Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist">
+        <button type="button" data-studio-tab="read" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition">📖 Read</button>
+        <button type="button" data-studio-tab="takeaways" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">✨ Takeaways</button>
+        <button type="button" data-studio-tab="cards" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">🃏 Flashcards <span id="tabCardsBadge" class="ml-1 text-[11px] opacity-80">0/5</span></button>
+        <button type="button" data-studio-tab="quiz" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">🎯 Quick Quiz</button>
+        <button type="button" data-studio-tab="chat" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">💬 Chat</button>
+      </div>
+
+      <!-- TAB 1: IMMERSIVE READ MODE -->
+      <div id="tabPanelRead" class="studio-panel space-y-6">
+        <article class="surface rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto space-y-6">
+          <!-- Font size & Audio toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-theme">
+            <span class="text-xs font-medium text-muted" id="readModeHint">Settle in & enjoy — tap A-/A+ or switch theme anytime.</span>
+            <div class="flex items-center gap-1.5">
+              <button id="fontMinusBtn" type="button" class="px-2.5 py-1 rounded-lg surface-soft text-xs font-semibold hover:opacity-80">A−</button>
+              <button id="fontPlusBtn" type="button" class="px-2.5 py-1 rounded-lg surface-soft text-xs font-semibold hover:opacity-80">A+</button>
+              <button id="listenChapterBtn" type="button" class="px-3 py-1 rounded-lg accent-pill text-xs font-semibold hover:opacity-90">🎧 Audio</button>
+            </div>
+          </div>
+
+          <!-- Reading Prose -->
+          <div id="readingBody" class="font-serif space-y-5 leading-[1.85] text-theme indic-text" style="font-size: 1.15rem;"></div>
+
+          <!-- Golden Quote Highlight Card -->
+          <div class="surface-tint rounded-2xl p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-[0.14em]" style="color: var(--accent-text);">Golden Line</span>
+              <div class="flex items-center gap-1.5">
+                <button id="saveQuoteBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg surface hover:opacity-85 transition">☆ Save Quote</button>
+                <button id="copyQuoteBtn" type="button" class="text-xs font-medium px-2.5 py-1 rounded-lg surface hover:opacity-85 transition text-muted">Copy</button>
+              </div>
+            </div>
+            <blockquote id="goldenQuoteText" class="font-serif italic text-lg sm:text-xl leading-relaxed text-theme indic-text"></blockquote>
+          </div>
+
+          <!-- Finish Chapter CTA -->
+          <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-theme">
+            <p class="text-xs text-muted">Done reading? Lock it in with takeaways & flashcards!</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="markReadBtn" type="button" class="btn-accent px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition">
+                Mark Chapter Read (+30 XP) ✓
+              </button>
+              <button id="jumpCardsBtn" type="button" class="px-4 py-2.5 rounded-xl surface-soft text-sm font-semibold text-theme hover:opacity-85 transition">
+                Flip Flashcards →
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Binge Loop: Up Next Reads -->
+        <div id="nextReadsBlock" class="hidden max-w-3xl mx-auto space-y-3">
+          <h3 class="font-serif text-xl font-semibold text-theme">Read this next</h3>
+          <div id="nextReadsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TAKEAWAYS -->
+      <div id="tabPanelTakeaways" class="studio-panel hidden max-w-3xl mx-auto space-y-5">
+        <div class="surface-tint rounded-2xl p-6 space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-[0.14em]" style="color: var(--accent-text);">Core Thesis</p>
+          <p id="keyConceptText" class="font-serif text-xl sm:text-2xl text-theme leading-relaxed indic-text"></p>
+        </div>
+
+        <div class="surface rounded-3xl p-6 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-serif text-2xl font-semibold text-theme">5 Key Takeaways</h3>
+            <div class="flex items-center gap-2">
+              <button id="listenSummaryBtn" type="button" class="px-3 py-1.5 rounded-xl accent-pill text-xs font-semibold hover:opacity-90">🔊 Listen</button>
+              <button id="copySummaryBtn" type="button" class="px-3 py-1.5 rounded-xl surface-soft text-xs font-semibold text-theme hover:opacity-85">Copy</button>
+            </div>
+          </div>
+          <ol id="summaryList" class="space-y-4"></ol>
+        </div>
+
+        <div class="flex justify-center gap-3">
+          <button id="toFlashcardsFromSummary" type="button" class="btn-accent px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm">Practice Flashcards →</button>
+          <button id="toQuizFromSummary" type="button" class="px-5 py-2.5 rounded-xl surface text-sm font-semibold text-theme">Take Quick Quiz 🎯</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: FLASHCARDS -->
+      <div id="tabPanelCards" class="studio-panel hidden max-w-3xl mx-auto space-y-5">
+        <div class="surface rounded-3xl p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-serif text-2xl font-semibold text-theme">Active-Recall Flashcards</h3>
+              <p class="text-xs text-muted mt-0.5">Tap card or press <kbd class="px-1.5 py-0.5 rounded surface-soft text-[10px] font-semibold">Space</kbd> to flip • +15 XP per card (+50 bonus for all 5!)</p>
+            </div>
+            <div class="inline-flex p-1 rounded-xl surface-soft">
+              <button id="deckViewBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold surface text-theme">Deck</button>
+              <button id="gridViewBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-medium text-muted">All 5</button>
+            </div>
+          </div>
+
+          <!-- Mastery Progress -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span id="masteryLabel" class="font-semibold" style="color: var(--recall);">0 of 5 mastered</span>
+              <span id="cardCounterLabel" class="text-muted">Card 1 / 5</span>
+            </div>
+            <div class="h-2.5 rounded-full surface-soft overflow-hidden">
+              <div id="masteryBar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: linear-gradient(90deg, #4338ca, #10b981);"></div>
+            </div>
+          </div>
+
+          <!-- Focus Deck View -->
+          <div id="deckView" class="space-y-4">
+            <div class="perspective h-72 sm:h-64 cursor-pointer select-none" id="activeCardWrapper" role="button" tabindex="0" aria-label="Flip flashcard">
+              <div id="activeCardInner" class="flip-inner">
+                <!-- Front -->
+                <div class="flip-face recall-surface rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style="color: var(--recall);">
+                      <span class="w-2 h-2 rounded-full" style="background-color: var(--recall);"></span>
+                      Question
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                      <span id="cardMasteredBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Mastered ✓</span>
+                      <button id="speakCardFrontBtn" type="button" class="p-1.5 rounded-lg hover:bg-black/5 transition" style="color: var(--recall);" title="Read question aloud">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <p id="cardQuestion" class="text-lg sm:text-xl font-medium text-theme leading-snug text-center my-auto px-2 indic-text"></p>
+                  <div class="flex items-center justify-between gap-2">
+                    <button id="hintToggleBtn" type="button" class="text-xs font-semibold hover:underline" style="color: var(--recall);">Show hint</button>
+                    <span id="hintText" class="hidden text-xs italic text-muted text-right indic-text"></span>
+                    <span class="text-[11px] text-muted">Tap to reveal →</span>
+                  </div>
+                </div>
+
+                <!-- Back -->
+                <div class="flip-face flip-back recall-back rounded-2xl p-6 flex flex-col justify-between shadow-md">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-200">
+                      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                      Answer
+                    </span>
+                    <button id="speakCardBackBtn" type="button" class="p-1.5 rounded-lg hover:bg-white/10 text-indigo-100 transition" title="Read answer aloud">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <p id="cardAnswer" class="text-base sm:text-lg text-white/95 leading-relaxed text-center my-auto px-2 indic-text"></p>
+                  <div class="text-center text-[11px] text-indigo-200">Tap to see question</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button id="prevCardBtn" type="button" class="px-3.5 py-2 rounded-xl surface-soft text-sm font-medium text-theme hover:opacity-85">← Prev</button>
+                <button id="nextCardBtn" type="button" class="px-3.5 py-2 rounded-xl surface-soft text-sm font-medium text-theme hover:opacity-85">Next →</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="reviewAgainBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs sm:text-sm font-semibold transition">Still Learning</button>
+                <button id="gotItBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">Got It! ✓</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid View -->
+          <div id="gridView" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: QUICK QUIZ -->
+      <div id="tabPanelQuiz" class="studio-panel hidden max-w-3xl mx-auto">
+        <div class="surface rounded-3xl p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif text-2xl font-semibold text-theme">Quick Recall Quiz</h3>
+              <p class="text-xs text-muted mt-0.5">4 fast questions • +10 XP for every right answer</p>
+            </div>
+            <button id="regenQuizBtn" type="button" class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl surface-soft text-theme hover:opacity-85">New Quiz ↻</button>
+          </div>
+          <div id="quizBody"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: CHAT TUTOR -->
+      <div id="tabPanelChat" class="studio-panel hidden max-w-3xl mx-auto">
+        <div class="surface rounded-3xl overflow-hidden">
+          <div class="px-5 sm:px-6 py-4 border-b border-theme flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif text-xl font-semibold text-theme">Chat with this Chapter</h3>
+              <p class="text-xs text-muted">Grounded Q&A • Replies in <span id="chatLangLabel" class="font-semibold text-theme">English</span> • +10 XP per question</p>
+            </div>
+            <button id="clearChatBtn" type="button" class="text-xs font-medium text-muted hover:opacity-100">Clear</button>
+          </div>
+
+          <div id="chatMessages" class="p-5 sm:p-6 space-y-3 max-h-96 overflow-y-auto surface-soft border-0"></div>
+
+          <form id="chatForm" class="p-4 border-t border-theme surface border-x-0 border-b-0 flex items-end gap-2">
+            <textarea
+              id="chatInput"
+              rows="1"
+              placeholder="Ask anything about this chapter..."
+              class="flex-1 px-4 py-2.5 rounded-xl surface-soft focus:outline-none focus:ring-2 focus:ring-orange-500/30 text-sm resize-none max-h-28"
+            ></textarea>
+            <button id="chatSendBtn" type="submit" class="btn-accent px-4 py-2.5 rounded-xl text-sm font-semibold shrink-0 disabled:opacity-50">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-theme py-5 px-4 text-center text-xs text-muted">
+    <strong class="text-theme font-serif text-sm">grantha-ai</strong> · Built for the Sarvam AI Year-End Hackathon · Powered by
+    <span class="font-medium text-theme">sarvam-105b-conversations</span>,
+    <span class="font-medium text-theme">mayura:v1</span> &amp;
+    <span class="font-medium text-theme">bulbul:v3</span>
+  </footer>
+
+  <!-- Library & Quote Vault Drawer -->
+  <div id="libraryBackdrop" class="hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"></div>
+  <aside
+    id="libraryDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md surface border-l border-theme shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col"
+  >
+    <div class="p-5 border-b border-theme flex items-center justify-between">
+      <div>
+        <h3 class="font-serif text-xl font-semibold text-theme">Your Personal Shelf</h3>
+        <p class="text-xs text-muted">Saved privately in your browser</p>
+      </div>
+      <button id="closeLibraryBtn" type="button" class="w-8 h-8 rounded-lg surface-soft text-muted hover:text-theme">✕</button>
+    </div>
+
+    <div class="px-4 pt-3 flex gap-2">
+      <button id="drawerTabBooks" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold btn-accent">Chapters</button>
+      <button id="drawerTabQuotes" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold surface-soft text-muted">Quotes (<span id="quoteCountBadge">0</span>)</button>
+    </div>
+
+    <div id="libraryList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    <div id="quotesVaultList" class="hidden flex-1 overflow-y-auto p-4 space-y-3"></div>
+  </aside>
+
+  <!-- Streak & Level Modal -->
+  <div id="streakModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]">
+    <div class="surface-elevated rounded-3xl max-w-md w-full p-6 space-y-5 animate-fade-up">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-text);">Your Reading Journey</p>
+          <h3 class="font-serif text-2xl font-semibold text-theme mt-0.5" id="modalLevelName">Page Starter</h3>
+        </div>
+        <button id="closeStreakBtn" type="button" class="w-8 h-8 rounded-lg surface-soft text-muted">✕</button>
+      </div>
+
+      <!-- XP bar inside modal -->
+      <div class="surface-tint rounded-2xl p-4 space-y-2">
+        <div class="flex justify-between text-xs font-semibold">
+          <span style="color: var(--accent-text);" id="modalLevelBadge">Level 1</span>
+          <span class="text-muted" id="modalXpProgress">0 / 100 XP</span>
+        </div>
+        <div class="h-2.5 rounded-full surface-soft overflow-hidden">
+          <div id="modalXpBar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: linear-gradient(90deg, #ea580c, #f59e0b);"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="p-3.5 rounded-2xl surface-soft">
+          <div class="text-2xl font-bold text-theme" id="modalCurrentStreak">0</div>
+          <div class="text-xs text-muted">Day Streak 🔥</div>
+        </div>
+        <div class="p-3.5 rounded-2xl surface-soft">
+          <div class="text-2xl font-bold text-theme" id="modalLongestStreak">0</div>
+          <div class="text-xs text-muted">Best Streak 🏆</div>
+        </div>
+        <div class="p-3.5 rounded-2xl surface-soft">
+          <div class="text-2xl font-bold text-theme" id="modalBooksRead">0</div>
+          <div class="text-xs text-muted">Chapters Read 📖</div>
+        </div>
+        <div class="p-3.5 rounded-2xl surface-soft">
+          <div class="text-2xl font-bold text-theme" id="modalCardsMastered">0</div>
+          <div class="text-xs text-muted">Cards Mastered 🃏</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-xs font-semibold text-muted uppercase tracking-wider">Last 7 Days</p>
+          <div class="flex items-center gap-1 text-[11px] text-muted">
+            Goal:
+            <button type="button" data-goal="1" class="goal-btn px-2 py-0.5 rounded-md surface-soft font-semibold">1</button>
+            <button type="button" data-goal="2" class="goal-btn px-2 py-0.5 rounded-md surface-soft font-semibold">2</button>
+            <button type="button" data-goal="3" class="goal-btn px-2 py-0.5 rounded-md surface-soft font-semibold">3</button>
+            /day
+          </div>
+        </div>
+        <div id="weekActivityStrip" class="grid grid-cols-7 gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    (() => {
+      const STORAGE_BOOKS = "grantha_ai_books_v2";
+      const STORAGE_LEGACY_BOOKS = "readwise_bharat_books_v1";
+      const STORAGE_STATS = "grantha_ai_stats_v2";
+      const STORAGE_LEGACY_STREAK = "readwise_bharat_streak_v1";
+      const STORAGE_QUOTES = "grantha_ai_quotes_v2";
+      const STORAGE_PREFS = "grantha_ai_prefs_v2";
+
+      const LEVELS = [
+        { level: 1, name: "Page Starter", min: 0, max: 100 },
+        { level: 2, name: "Curious Reader", min: 100, max: 250 },
+        { level: 3, name: "Idea Collector", min: 250, max: 450 },
+        { level: 4, name: "Bookworm", min: 450, max: 750 },
+        { level: 5, name: "Grantha Scholar", min: 750, max: 1200 },
+        { level: 6, name: "Grantha Master", min: 1200, max: 2000 },
+      ];
+
+      const STARTER_BOOKS = [
+        {
+          title: "Atomic Habits",
+          author: "James Clear",
+          tag: "Habits",
+          hook: "How tiny 1% improvements compound into extraordinary identity shifts.",
+          bg: "linear-gradient(155deg, #7c2d12 0%, #c2410c 100%)",
+        },
+        {
+          title: "The Psychology of Money",
+          author: "Morgan Housel",
+          tag: "Wisdom",
+          hook: "Why patience, behavior, and compounding beat spreadsheets every time.",
+          bg: "linear-gradient(155deg, #1e1b4b 0%, #4338ca 100%)",
+        },
+        {
+          title: "Deep Work",
+          author: "Cal Newport",
+          tag: "Focus",
+          hook: "Reclaim calm, unbroken focus in a noisy, distracted digital world.",
+          bg: "linear-gradient(155deg, #064e3b 0%, #047857 100%)",
+        },
+        {
+          title: "Wings of Fire",
+          author: "A. P. J. Abdul Kalam",
+          tag: "India",
+          hook: "Lessons on humility, curiosity, and resilience from Rameswaram to space.",
+          bg: "linear-gradient(155deg, #581c87 0%, #9d174d 100%)",
+        },
+      ];
+
+      const DAILY_PICKS = [
+        { title: "Ikigai", author: "Héctor García & Francesc Miralles", tag: "Purpose · Okinawa", hook: "Discover the quiet intersection of what you love, what you're good at, and what the world needs." },
+        { title: "Meditations", author: "Marcus Aurelius", tag: "Stoic Calm", hook: "A Roman emperor's private reminders on staying steady, kind, and clear-headed under pressure." },
+        { title: "The Discovery of India", author: "Jawaharlal Nehru", tag: "Heritage", hook: "A sweeping reflection on India's philosophical roots, diversity, and living continuity." },
+        { title: "Show Your Work!", author: "Austin Kleon", tag: "Creativity", hook: "Why sharing your unfinished learning process attracts opportunities faster than waiting for perfection." },
+        { title: "Man's Search for Meaning", author: "Viktor E. Frankl", tag: "Resilience", hook: "Even when everything is stripped away, humans keep the freedom to choose their response." },
+        { title: "The Alchemist", author: "Paulo Coelho", tag: "Story", hook: "A timeless fable about listening to curiosity and recognizing treasure where you stand." },
+      ];
+
+      const SURPRISE_BOOKS = [
+        "Sapiens by Yuval Noah Harari",
+        "Bhagavad Gita — Practical Wisdom on Duty and Calm",
+        "Zero to One by Peter Thiel",
+        "The Little Prince by Antoine de Saint-Exupéry",
+        "Gitanjali by Rabindranath Tagore",
+        "Thinking, Fast and Slow by Daniel Kahneman",
+        "The Art of War by Sun Tzu",
+        "Malgudi Days by R. K. Narayan",
+      ];
+
+      const DEFAULT_LANGUAGES = [
+        { code: "en-IN", name: "English", native: "English", short: "EN" },
+        { code: "hi-IN", name: "Hindi", native: "हिन्दी", short: "HI" },
+        { code: "kn-IN", name: "Kannada", native: "ಕನ್ನಡ", short: "KN" },
+        { code: "ta-IN", name: "Tamil", native: "தமிழ்", short: "TA" },
+        { code: "te-IN", name: "Telugu", native: "తెలుగు", short: "TE" },
+        { code: "ml-IN", name: "Malayalam", native: "മലയാളം", short: "ML" },
+        { code: "bn-IN", name: "Bengali", native: "বাংলা", short: "BN" },
+        { code: "mr-IN", name: "Marathi", native: "मराठी", short: "MR" },
+        { code: "gu-IN", name: "Gujarati", native: "ગુજરાતી", short: "GU" },
+        { code: "pa-IN", name: "Punjabi", native: "ਪੰਜਾਬੀ", short: "PA" },
+        { code: "od-IN", name: "Odia", native: "ଓଡ଼ିଆ", short: "OD" },
+      ];
+
+      const DEFAULT_SPEAKERS = [
+        { id: "shubh", label: "Shubh (Warm)" },
+        { id: "ritu", label: "Ritu (Clear)" },
+        { id: "priya", label: "Priya (Calm)" },
+        { id: "aditya", label: "Aditya (Deep)" },
+        { id: "kavya", label: "Kavya (Bright)" },
+        { id: "roopa", label: "Roopa (Story)" },
+        { id: "rahul", label: "Rahul (Steady)" },
+        { id: "pooja", label: "Pooja (Gentle)" },
+      ];
+
+      const state = {
+        languages: DEFAULT_LANGUAGES,
+        speakers: DEFAULT_SPEAKERS,
+        books: [],
+        quotes: [],
+        stats: { dates: [], longest: 0, xp: 0, dailyGoal: 1, readsByDate: {}, totalMasteredEver: 0 },
+        prefs: { theme: "paper", fontSize: 1.15 },
+        currentBook: null,
+        activeTab: "read",
+        activeLang: "en-IN",
+        activeMode: "formal",
+        currentCardIdx: 0,
+        isFlipped: false,
+        hintVisible: false,
+        viewMode: "deck",
+        audioUrl: null,
+        isBusy: false,
+        isTranslating: false,
+        isTtsBusy: false,
+        isChatBusy: false,
+        rainAudio: null,
+        rainOn: false,
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function todayISO() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getLangMeta(code) {
+        return state.languages.find((l) => l.code === code) || DEFAULT_LANGUAGES[0];
+      }
+
+      function getLevelInfo(xp) {
+        for (let i = LEVELS.length - 1; i >= 0; i--) {
+          if (xp >= LEVELS[i].min) {
+            const cur = LEVELS[i];
+            const span = Math.max(1, cur.max - cur.min);
+            const pct = cur.level === LEVELS.length ? 100 : Math.min(100, Math.round(((xp - cur.min) / span) * 100));
+            return { ...cur, pct };
+          }
+        }
+        return { ...LEVELS[0], pct: 0 };
+      }
+
+      function showToast(message, type = "info") {
+        const palette = {
+          info: "bg-stone-900 text-white border-stone-800",
+          success: "bg-emerald-700 text-white border-emerald-800",
+          xp: "bg-orange-600 text-white border-orange-700",
+          error: "bg-red-700 text-white border-red-800",
+          warn: "bg-amber-600 text-white border-amber-700",
+        };
+        const t = document.createElement("div");
+        t.className = `px-4 py-2.5 rounded-xl border shadow-lg text-sm font-medium transition-all duration-300 ${palette[type] || palette.info}`;
+        t.textContent = message;
+        el("toastContainer").appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = "0";
+          t.style.transform = "translateY(8px)";
+          setTimeout(() => t.remove(), 300);
+        }, 3200);
+      }
+
+      // Lightweight pure-canvas confetti burst
+      function fireConfetti() {
+        const canvas = el("confettiCanvas");
+        canvas.classList.remove("hidden");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ["#ea580c", "#f59e0b", "#10b981", "#6366f1", "#ec4899"];
+        const pieces = Array.from({ length: 85 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -10 - Math.random() * 120,
+          w: 6 + Math.random() * 6,
+          h: 8 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 3.5 + Math.random() * 4.2,
+          rot: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 10,
+        }));
+        let frames = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            p.vy += 0.08;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          frames += 1;
+          if (frames < 115) {
+            requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            canvas.classList.add("hidden");
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Cozy gentle rain sound generator (Web Audio API, zero external files)
+      function toggleRain() {
+        if (state.rainOn) {
+          if (state.rainAudio) {
+            state.rainAudio.ctx.close().catch(() => {});
+            state.rainAudio = null;
+          }
+          state.rainOn = false;
+          el("rainLabel").textContent = "Rain Off";
+          el("rainIcon").textContent = "🌧️";
+          return;
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const bufferSize = 2 * ctx.sampleRate;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = data[i];
+            data[i] *= 0.6;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          noise.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 850;
+          filter.Q.value = 0.5;
+
+          const gain = ctx.createGain();
+          gain.gain.value = 0.14;
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start();
+
+          state.rainAudio = { ctx };
+          state.rainOn = true;
+          el("rainLabel").textContent = "Rain On";
+          el("rainIcon").textContent = "🎧";
+          showToast("Cozy rain ambience enabled. Happy reading!", "info");
+        } catch {
+          showToast("Audio ambience isn't supported in this browser.", "warn");
+        }
+      }
+
+      // Theme management
+      function applyTheme(theme) {
+        const valid = ["paper", "sepia", "night"].includes(theme) ? theme : "paper";
+        state.prefs.theme = valid;
+        document.documentElement.setAttribute("data-theme", valid);
+        document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+          const active = btn.getAttribute("data-theme-btn") === valid;
+          btn.style.backgroundColor = active ? "var(--surface)" : "transparent";
+          btn.style.boxShadow = active ? "var(--shadow-sm)" : "none";
+        });
+        const icons = { paper: "☀️", sepia: "📜", night: "🌙" };
+        el("themeCycleBtn").textContent = icons[valid];
+        savePrefs();
+      }
+
+      // Local storage load / save
+      function loadLocal() {
+        try {
+          const prefs = JSON.parse(localStorage.getItem(STORAGE_PREFS) || "null");
+          if (prefs) state.prefs = { ...state.prefs, ...prefs };
+        } catch {}
+
+        try {
+          const rawBooks = localStorage.getItem(STORAGE_BOOKS) || localStorage.getItem(STORAGE_LEGACY_BOOKS) || "[]";
+          const parsed = JSON.parse(rawBooks);
+          if (Array.isArray(parsed)) state.books = parsed;
+        } catch { state.books = []; }
+
+        try {
+          const rawQuotes = JSON.parse(localStorage.getItem(STORAGE_QUOTES) || "[]");
+          if (Array.isArray(rawQuotes)) state.quotes = rawQuotes;
+        } catch { state.quotes = []; }
+
+        try {
+          const rawStats = JSON.parse(localStorage.getItem(STORAGE_STATS) || "null");
+          if (rawStats && Array.isArray(rawStats.dates)) {
+            state.stats = { ...state.stats, ...rawStats };
+          } else {
+            const legacy = JSON.parse(localStorage.getItem(STORAGE_LEGACY_STREAK) || "null");
+            if (legacy && Array.isArray(legacy.dates)) {
+              state.stats.dates = legacy.dates;
+              state.stats.longest = Number(legacy.longest) || 0;
+              state.stats.totalMasteredEver = Number(legacy.totalMasteredEver) || 0;
+            }
+          }
+        } catch {}
+      }
+
+      function savePrefs() {
+        try { localStorage.setItem(STORAGE_PREFS, JSON.stringify(state.prefs)); } catch {}
+      }
+      function saveBooks() {
+        try { localStorage.setItem(STORAGE_BOOKS, JSON.stringify(state.books)); } catch {
+          showToast("Storage full — remove a few old chapters from Shelf.", "warn");
+        }
+        el("libraryCountBadge").textContent = String(state.books.length);
+      }
+      function saveQuotes() {
+        try { localStorage.setItem(STORAGE_QUOTES, JSON.stringify(state.quotes)); } catch {}
+        el("quoteCountBadge").textContent = String(state.quotes.length);
+      }
+      function saveStats() {
+        try { localStorage.setItem(STORAGE_STATS, JSON.stringify(state.stats)); } catch {}
+        updateStatsUI();
+      }
+
+      function computeStreak(dates) {
+        const set = new Set(dates);
+        const pad = (n) => String(n).padStart(2, "0");
+        const fmt = (dt) => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+        let count = 0;
+        const d = new Date();
+        if (!set.has(fmt(d))) {
+          d.setDate(d.getDate() - 1);
+          if (!set.has(fmt(d))) return 0;
+        }
+        while (set.has(fmt(d))) {
+          count += 1;
+          d.setDate(d.getDate() - 1);
+        }
+        return count;
+      }
+
+      function awardXP(amount, reason, markReadToday = false) {
+        const prevLv = getLevelInfo(state.stats.xp).level;
+        state.stats.xp += amount;
+        const t = todayISO();
+        if (!state.stats.dates.includes(t)) {
+          state.stats.dates.push(t);
+          if (state.stats.dates.length > 180) state.stats.dates = state.stats.dates.slice(-180);
+        }
+        if (markReadToday) {
+          state.stats.readsByDate[t] = (state.stats.readsByDate[t] || 0) + 1;
+        }
+        const curStreak = computeStreak(state.stats.dates);
+        if (curStreak > state.stats.longest) state.stats.longest = curStreak;
+        saveStats();
+
+        const newLv = getLevelInfo(state.stats.xp);
+        if (newLv.level > prevLv) {
+          fireConfetti();
+          showToast(`Level Up! You're now Level ${newLv.level} · ${newLv.name} 🎉`, "xp");
+        } else if (reason) {
+          showToast(`+${amount} XP · ${reason}`, "xp");
+        }
+      }
+
+      function updateStatsUI() {
+        const streak = computeStreak(state.stats.dates);
+        const lv = getLevelInfo(state.stats.xp);
+        const todayReads = state.stats.readsByDate?.[todayISO()] || 0;
+        const goal = state.stats.dailyGoal || 1;
+        const totalMastered = Math.max(
+          state.books.reduce((s, b) => s + (Array.isArray(b.mastered) ? b.mastered.length : 0), 0),
+          state.stats.totalMasteredEver || 0
+        );
+
+        el("headerStreakText").textContent = `${streak}d`;
+        el("headerXpText").textContent = `${state.stats.xp} XP`;
+        el("xpLevelLabel").textContent = `Lv. ${lv.level} · ${lv.name}`;
+        el("xpNextLabel").textContent = lv.level === LEVELS.length ? `${state.stats.xp} XP (Max)` : `${state.stats.xp} / ${lv.max} XP`;
+        el("xpProgressBar").style.width = `${lv.pct}%`;
+
+        el("goalEmoji").textContent = todayReads >= goal ? "🎉" : "📖";
+        el("goalTitleText").textContent = todayReads >= goal
+          ? `Daily goal complete! (${todayReads}/${goal} chapters today)`
+          : `Daily Goal: ${todayReads} of ${goal} chapter${goal > 1 ? "s" : ""} read today`;
+        el("goalSubText").textContent = `Level ${lv.level} · ${lv.name} — ${totalMastered} flashcards mastered so far`;
+
+        // Modal
+        el("modalLevelName").textContent = lv.name;
+        el("modalLevelBadge").textContent = `Level ${lv.level}`;
+        el("modalXpProgress").textContent = `${state.stats.xp} / ${lv.max} XP`;
+        el("modalXpBar").style.width = `${lv.pct}%`;
+        el("modalCurrentStreak").textContent = String(streak);
+        el("modalLongestStreak").textContent = String(Math.max(state.stats.longest, streak));
+        el("modalBooksRead").textContent = String(state.books.length);
+        el("modalCardsMastered").textContent = String(totalMastered);
+
+        document.querySelectorAll("[data-goal]").forEach((btn) => {
+          const active = Number(btn.getAttribute("data-goal")) === goal;
+          btn.style.backgroundColor = active ? "var(--accent)" : "var(--surface-soft)";
+          btn.style.color = active ? "#fff" : "var(--text)";
+        });
+
+        const dateSet = new Set(state.stats.dates);
+        const strip = el("weekActivityStrip");
+        strip.innerHTML = "";
+        const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const pad = (n) => String(n).padStart(2, "0");
+        for (let i = 6; i >= 0; i--) {
+          const dt = new Date();
+          dt.setDate(dt.getDate() - i);
+          const iso = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+          const active = dateSet.has(iso);
+          const isToday = i === 0;
+          const cell = document.createElement("div");
+          cell.className = "flex flex-col items-center gap-1";
+          cell.innerHTML = `
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-semibold border ${
+              active ? "text-white" : "surface-soft text-muted"
+            }" style="${active ? "background-color: var(--accent); border-color: var(--accent);" : ""} ${isToday ? "outline: 2px solid rgba(234,88,12,0.35); outline-offset: 1px;" : ""}">
+              ${active ? "✓" : dt.getDate()}
+            </div>
+            <span class="text-[10px] ${isToday ? "font-bold text-theme" : "text-muted"}">${dayNames[dt.getDay()]}</span>
+          `;
+          strip.appendChild(cell);
+        }
+      }
+
+      // Render Home Shelf & Daily Pick
+      function renderHome() {
+        const dayIndex = Math.floor(Date.now() / 86400000) % DAILY_PICKS.length;
+        const pick = DAILY_PICKS[dayIndex];
+        el("dailyPickTag").textContent = pick.tag;
+        el("dailyPickTitle").textContent = pick.title;
+        el("dailyPickAuthor").textContent = pick.author;
+        el("dailyPickHook").textContent = pick.hook;
+        el("dailyPickCard").onclick = () => discoverBook(`${pick.title} by ${pick.author}`);
+
+        const shelf = el("starterShelf");
+        shelf.innerHTML = "";
+        STARTER_BOOKS.forEach((b) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "book-card rounded-2xl p-5 pl-6 text-left text-white flex flex-col justify-between min-h-[205px]";
+          card.style.background = b.bg;
+          card.innerHTML = `
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/15 mb-3">${escapeHtml(b.tag)}</span>
+              <h3 class="font-serif text-xl font-semibold leading-tight">${escapeHtml(b.title)}</h3>
+              <p class="text-[11px] text-white/75 mt-1">${escapeHtml(b.author)}</p>
+            </div>
+            <div class="pt-3 mt-3 border-t border-white/15 space-y-2">
+              <p class="text-[11px] text-white/85 leading-snug line-clamp-2">${escapeHtml(b.hook)}</p>
+              <span class="text-[11px] font-semibold text-white inline-flex items-center gap-1">Read 3 min →</span>
+            </div>
+          `;
+          card.addEventListener("click", () => discoverBook(`${b.title} by ${b.author}`));
+          shelf.appendChild(card);
+        });
+      }
+
+      function populateSelectors() {
+        const langSel = el("langSelect");
+        langSel.innerHTML = "";
+        state.languages.forEach((lang) => {
+          const opt = document.createElement("option");
+          opt.value = lang.code;
+          opt.textContent = lang.code === "en-IN" ? "English" : `${lang.name} (${lang.native})`;
+          langSel.appendChild(opt);
+        });
+        const spkSel = el("speakerSelect");
+        spkSel.innerHTML = "";
+        state.speakers.forEach((spk) => {
+          const opt = document.createElement("option");
+          opt.value = spk.id;
+          opt.textContent = spk.label;
+          spkSel.appendChild(opt);
+        });
+      }
+
+      function getActiveContent() {
+        const book = state.currentBook;
+        if (!book) return null;
+        if (state.activeLang === "en-IN") return book.original;
+        const key = `${state.activeLang}:${state.activeMode}`;
+        return book.translations?.[key] || book.original;
+      }
+
+      function upsertCurrentBook() {
+        if (!state.currentBook) return;
+        const idx = state.books.findIndex((b) => b.id === state.currentBook.id);
+        if (idx >= 0) state.books[idx] = state.currentBook;
+        else state.books.unshift(state.currentBook);
+        if (state.books.length > 30) state.books = state.books.slice(0, 30);
+        saveBooks();
+        renderLibrary();
+      }
+
+      function setView(view) {
+        el("homeSection").classList.toggle("hidden", view !== "home");
+        el("loadingSection").classList.toggle("hidden", view !== "loading");
+        el("studySection").classList.toggle("hidden", view !== "study");
+        el("readingProgressTrack").classList.toggle("hidden", view !== "study" || state.activeTab !== "read");
+      }
+
+      function switchStudioTab(tab) {
+        state.activeTab = tab;
+        const panels = {
+          read: "tabPanelRead",
+          takeaways: "tabPanelTakeaways",
+          cards: "tabPanelCards",
+          quiz: "tabPanelQuiz",
+          chat: "tabPanelChat",
+        };
+        Object.entries(panels).forEach(([name, id]) => {
+          el(id).classList.toggle("hidden", name !== tab);
+        });
+        document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
+          const active = btn.getAttribute("data-studio-tab") === tab;
+          btn.className = active
+            ? "studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-semibold btn-accent shadow-sm transition"
+            : "studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium surface text-muted hover:opacity-90 transition";
+        });
+        el("readingProgressTrack").classList.toggle("hidden", tab !== "read");
+        if (tab === "read") updateReadingProgress();
+        if (tab === "quiz") renderQuizTab();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function updateReadingProgress() {
+        if (state.activeTab !== "read" || el("studySection").classList.contains("hidden")) return;
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 100;
+        el("readingProgressFill").style.width = `${pct}%`;
+      }
+
+      function renderStudyWorkspace() {
+        const book = state.currentBook;
+        if (!book) return;
+        const content = getActiveContent();
+        const langMeta = getLangMeta(state.activeLang);
+
+        setView("study");
+
+        el("studyTitle").textContent = content.title || book.original.title;
+        el("studyAuthor").textContent = book.author_or_context || "From your reading";
+        el("activeLangChip").textContent = langMeta.code === "en-IN" ? "English" : `${langMeta.name} · ${langMeta.native}`;
+        el("readTimeChip").textContent = `${book.read_time_minutes || 2} min read`;
+        el("chatLangLabel").textContent = langMeta.name;
+        el("truncatedChip").classList.toggle("hidden", !book.truncated);
+        el("chapterDoneChip").classList.toggle("hidden", !book.markedRead);
+        el("langSelect").value = state.activeLang;
+        el("modeSelect").value = state.activeMode;
+
+        const cacheKey = `${state.activeLang}:${state.activeMode}`;
+        const hasCache = state.activeLang === "en-IN" || Boolean(book.translations?.[cacheKey]);
+        el("translateBtnText").textContent = state.activeLang === "en-IN" ? "English" : hasCache ? "Translated ✓" : "Translate";
+
+        // Reading body
+        const proseText = content.reading_text || book.sourceText || "";
+        const paras = proseText.split(/\n{2,}|\n/).map((p) => p.trim()).filter(Boolean);
+        const body = el("readingBody");
+        body.style.fontSize = `${state.prefs.fontSize}rem`;
+        body.innerHTML = "";
+        paras.forEach((p, idx) => {
+          const elP = document.createElement("p");
+          elP.textContent = p;
+          if (idx === 0 && state.activeLang === "en-IN") elP.className = "drop-cap";
+          body.appendChild(elP);
+        });
+
+        // Golden Quote
+        const quote = content.golden_quote || content.key_concept || "";
+        el("goldenQuoteText").textContent = `“${quote}”`;
+        const isSavedQuote = state.quotes.some((q) => q.text === quote);
+        el("saveQuoteBtn").textContent = isSavedQuote ? "★ Saved" : "☆ Save Quote";
+
+        // Mark Read button
+        el("markReadBtn").textContent = book.markedRead ? "Chapter Completed ✓" : "Mark Chapter Read (+30 XP) ✓";
+        el("markReadBtn").disabled = Boolean(book.markedRead);
+
+        // Next Reads binge loop
+        const nextReads = book.next_reads || [];
+        el("nextReadsBlock").classList.toggle("hidden", nextReads.length === 0);
+        const nextGrid = el("nextReadsGrid");
+        nextGrid.innerHTML = "";
+        nextReads.forEach((nr) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "surface rounded-2xl p-4 text-left hover:opacity-90 transition space-y-1";
+          btn.innerHTML = `
+            <p class="font-serif text-base font-semibold text-theme leading-snug">${escapeHtml(nr.title)}</p>
+            <p class="text-xs text-muted leading-snug">${escapeHtml(nr.hook || "Dive into this micro-chapter")}</p>
+            <span class="inline-block text-[11px] font-semibold pt-1" style="color: var(--accent-text);">Read next →</span>
+          `;
+          btn.addEventListener("click", () => discoverBook(nr.title));
+          nextGrid.appendChild(btn);
+        });
+
+        // Core thesis + 5 bullets
+        el("keyConceptText").textContent = content.key_concept || "";
+        const list = el("summaryList");
+        list.innerHTML = "";
+        (content.summary || []).forEach((bullet, i) => {
+          const li = document.createElement("li");
+          li.className = "flex items-start gap-3";
+          li.innerHTML = `
+            <span class="shrink-0 w-7 h-7 mt-0.5 rounded-full accent-pill text-xs font-bold flex items-center justify-center">${i + 1}</span>
+            <span class="text-[15px] text-theme leading-relaxed indic-text">${escapeHtml(bullet)}</span>
+          `;
+          list.appendChild(li);
+        });
+
+        renderFlashcards();
+        renderChat();
+        switchStudioTab(state.activeTab);
+      }
+
+      function renderFlashcards() {
+        const book = state.currentBook;
+        const content = getActiveContent();
+        if (!book || !content) return;
+        const cards = content.flashcards || [];
+        const mastered = new Set(book.mastered || []);
+        const pct = cards.length ? Math.round((mastered.size / cards.length) * 100) : 0;
+
+        el("tabCardsBadge").textContent = `${mastered.size}/${cards.length}`;
+        el("masteryLabel").textContent = `${mastered.size} of ${cards.length} mastered`;
+        el("masteryBar").style.width = `${pct}%`;
+
+        if (state.currentCardIdx >= cards.length) state.currentCardIdx = 0;
+        const card = cards[state.currentCardIdx] || { question: "", answer: "", hint: "" };
+
+        el("cardCounterLabel").textContent = `Card ${state.currentCardIdx + 1} / ${cards.length}`;
+        el("cardQuestion").textContent = card.question;
+        el("cardAnswer").textContent = card.answer;
+        el("activeCardInner").classList.toggle("is-flipped", state.isFlipped);
+
+        const isDone = mastered.has(state.currentCardIdx);
+        el("cardMasteredBadge").classList.toggle("hidden", !isDone);
+        el("gotItBtn").textContent = isDone ? "Mastered ✓" : "Got It! (+15 XP)";
+
+        if (card.hint) {
+          el("hintToggleBtn").classList.remove("hidden");
+          el("hintText").textContent = card.hint;
+          el("hintText").classList.toggle("hidden", !state.hintVisible);
+          el("hintToggleBtn").textContent = state.hintVisible ? "Hide hint" : "Show hint";
+        } else {
+          el("hintToggleBtn").classList.add("hidden");
+          el("hintText").classList.add("hidden");
+        }
+
+        el("deckView").classList.toggle("hidden", state.viewMode !== "deck");
+        el("gridView").classList.toggle("hidden", state.viewMode !== "grid");
+        el("deckViewBtn").className = state.viewMode === "deck" ? "px-3 py-1 rounded-lg text-xs font-semibold surface text-theme" : "px-3 py-1 rounded-lg text-xs font-medium text-muted";
+        el("gridViewBtn").className = state.viewMode === "grid" ? "px-3 py-1 rounded-lg text-xs font-semibold surface text-theme" : "px-3 py-1 rounded-lg text-xs font-medium text-muted";
+
+        const grid = el("gridView");
+        grid.innerHTML = "";
+        cards.forEach((c, idx) => {
+          const done = mastered.has(idx);
+          const wrap = document.createElement("div");
+          wrap.className = "perspective h-52 cursor-pointer";
+          wrap.innerHTML = `
+            <div class="flip-inner">
+              <div class="flip-face rounded-2xl p-4 flex flex-col justify-between ${done ? "bg-emerald-500/10 border border-emerald-500/40" : "recall-surface"}">
+                <div class="flex justify-between text-[11px] font-semibold">
+                  <span style="color: var(--recall);">Q${idx + 1}</span>
+                  ${done ? '<span class="text-emerald-600">✓ Mastered</span>' : '<span class="text-muted">Flip →</span>'}
+                </div>
+                <p class="text-sm font-medium text-theme leading-snug line-clamp-4 my-auto indic-text">${escapeHtml(c.question)}</p>
+                <span class="text-[10px] text-muted">Click to reveal</span>
+              </div>
+              <div class="flip-face flip-back recall-back rounded-2xl p-4 flex flex-col justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-200">Answer ${idx + 1}</span>
+                <p class="text-xs sm:text-sm text-white/95 leading-relaxed line-clamp-5 my-auto indic-text">${escapeHtml(c.answer)}</p>
+                <span class="text-[10px] text-indigo-200">Flip back</span>
+              </div>
+            </div>
+          `;
+          wrap.addEventListener("click", () => wrap.querySelector(".flip-inner").classList.toggle("is-flipped"));
+          grid.appendChild(wrap);
+        });
+      }
+
+      async function generateQuiz(forceRefresh = false) {
+        const book = state.currentBook;
+        if (!book) return;
+        const quizKey = state.activeLang;
+        book.quizzes = book.quizzes || {};
+
+        if (!forceRefresh && book.quizzes[quizKey]) {
+          renderQuizTab();
+          return;
+        }
+
+        el("quizBody").innerHTML = `
+          <div class="py-10 text-center space-y-3">
+            <div class="w-10 h-10 mx-auto rounded-xl accent-pill flex items-center justify-center">
+              <svg class="w-5 h-5 spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            </div>
+            <p class="text-sm text-muted">Creating your 4-question challenge in ${escapeHtml(getLangMeta(quizKey).name)}...</p>
+          </div>
+        `;
+
+        try {
+          const res = await fetch("/api/quiz", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: book.original.title,
+              text: book.sourceText,
+              language_code: quizKey,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Could not generate quiz.");
+
+          book.quizzes[quizKey] = {
+            questions: data.questions,
+            answers: {},
+            scored: false,
+          };
+          upsertCurrentBook();
+          renderQuizTab();
+        } catch (err) {
+          el("quizBody").innerHTML = `<p class="text-sm text-red-600 text-center py-6">${escapeHtml(err.message)}</p>`;
+        }
+      }
+
+      function renderQuizTab() {
+        const book = state.currentBook;
+        if (!book) return;
+        const quizKey = state.activeLang;
+        const qData = book.quizzes?.[quizKey];
+        const body = el("quizBody");
+
+        if (!qData) {
+          el("regenQuizBtn").classList.add("hidden");
+          body.innerHTML = `
+            <div class="text-center py-10 space-y-4">
+              <div class="w-14 h-14 mx-auto rounded-2xl accent-pill flex items-center justify-center text-2xl">🎯</div>
+              <div>
+                <p class="font-serif text-xl font-semibold text-theme">Ready to test what stuck?</p>
+                <p class="text-xs sm:text-sm text-muted mt-1">We'll generate 4 quick multiple-choice questions in <strong>${escapeHtml(getLangMeta(quizKey).name)}</strong>.</p>
+              </div>
+              <button id="startQuizBtn" type="button" class="btn-accent px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm">Start Quiz →</button>
+            </div>
+          `;
+          el("startQuizBtn").addEventListener("click", () => generateQuiz(true));
+          return;
+        }
+
+        el("regenQuizBtn").classList.remove("hidden");
+        const answers = qData.answers || {};
+        const questions = qData.questions || [];
+        let correctCount = 0;
+        let answeredCount = 0;
+
+        body.innerHTML = "";
+        questions.forEach((q, qi) => {
+          const picked = answers[qi];
+          const isAnswered = picked !== undefined;
+          if (isAnswered) {
+            answeredCount += 1;
+            if (picked === q.correct_index) correctCount += 1;
+          }
+
+          const card = document.createElement("div");
+          card.className = "p-5 rounded-2xl surface-soft space-y-3 mb-4";
+          const optsHtml = q.options
+            .map((opt, oi) => {
+              let cls = "w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium border transition ";
+              if (!isAnswered) {
+                cls += "surface border-theme hover:border-orange-500/60";
+              } else if (oi === q.correct_index) {
+                cls += "bg-emerald-600 text-white border-emerald-700";
+              } else if (oi === picked) {
+                cls += "bg-red-600 text-white border-red-700";
+              } else {
+                cls += "surface border-theme opacity-60";
+              }
+              return `<button type="button" data-q="${qi}" data-o="${oi}" ${isAnswered ? "disabled" : ""} class="${cls} indic-text">${escapeHtml(opt)}</button>`;
+            })
+            .join("");
+
+          card.innerHTML = `
+            <p class="text-sm sm:text-base font-semibold text-theme indic-text"><span style="color: var(--accent);">Q${qi + 1}.</span> ${escapeHtml(q.question)}</p>
+            <div class="space-y-2">${optsHtml}</div>
+            ${
+              isAnswered
+                ? `<p class="text-xs leading-relaxed pt-1 ${picked === q.correct_index ? "text-emerald-600" : "text-amber-600"} indic-text"><strong>${picked === q.correct_index ? "Spot on!" : "Good try!"}</strong> ${escapeHtml(q.explanation)}</p>`
+                : ""
+            }
+          `;
+          body.appendChild(card);
+        });
+
+        body.querySelectorAll("[data-q]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const qi = Number(btn.getAttribute("data-q"));
+            const oi = Number(btn.getAttribute("data-o"));
+            qData.answers[qi] = oi;
+            const correct = oi === questions[qi].correct_index;
+            if (correct) awardXP(10, "Quiz correct!");
+            upsertCurrentBook();
+            renderQuizTab();
+            const nowAnswered = Object.keys(qData.answers).length;
+            if (nowAnswered === questions.length && !qData.scored) {
+              qData.scored = true;
+              const score = questions.reduce((acc, qq, idx) => acc + (qData.answers[idx] === qq.correct_index ? 1 : 0), 0);
+              if (score >= 3) {
+                fireConfetti();
+                showToast(`Quiz done: ${score}/${questions.length}! Brilliant recall!`, "success");
+              }
+              upsertCurrentBook();
+            }
+          });
+        });
+
+        if (answeredCount === questions.length && questions.length > 0) {
+          const banner = document.createElement("div");
+          banner.className = "surface-tint rounded-2xl p-4 text-center space-y-1";
+          banner.innerHTML = `
+            <p class="font-serif text-xl font-semibold text-theme">Score: ${correctCount} / ${questions.length}</p>
+            <p class="text-xs text-muted">${correctCount === questions.length ? "Flawless! You truly own these ideas." : "Solid recall! Hit New Quiz anytime to lock it in further."}</p>
+          `;
+          body.appendChild(banner);
+        }
+      }
+
+      function renderChat() {
+        const container = el("chatMessages");
+        const msgs = state.currentBook?.chat || [];
+        container.innerHTML = "";
+        if (!msgs.length && !state.isChatBusy) {
+          const empty = document.createElement("div");
+          empty.className = "text-center py-6 space-y-3";
+          empty.innerHTML = `
+            <p class="text-sm text-muted">Ask anything about this chapter — analogies, critiques, or real-life steps:</p>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button type="button" class="chat-chip px-3 py-1.5 rounded-full surface hover:opacity-85 text-xs font-medium text-theme transition">Give a real-life example I can try today</button>
+              <button type="button" class="chat-chip px-3 py-1.5 rounded-full surface hover:opacity-85 text-xs font-medium text-theme transition">Explain this like I'm 12</button>
+              <button type="button" class="chat-chip px-3 py-1.5 rounded-full surface hover:opacity-85 text-xs font-medium text-theme transition">What's the biggest takeaway?</button>
+            </div>
+          `;
+          empty.querySelectorAll(".chat-chip").forEach((b) => b.addEventListener("click", () => sendChatMessage(b.textContent.trim())));
+          container.appendChild(empty);
+          return;
+        }
+        msgs.forEach((m) => {
+          const row = document.createElement("div");
+          const isUser = m.role === "user";
+          row.className = `flex ${isUser ? "justify-end" : "justify-start"}`;
+          row.innerHTML = `<div class="max-w-[85%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap indic-text ${
+            isUser ? "btn-accent rounded-br-sm" : "surface text-theme rounded-bl-sm"
+          }">${escapeHtml(m.content)}</div>`;
+          container.appendChild(row);
+        });
+        if (state.isChatBusy) {
+          const typing = document.createElement("div");
+          typing.className = "flex justify-start";
+          typing.innerHTML = `<div class="px-4 py-3 rounded-2xl rounded-bl-sm surface flex items-center gap-1.5"><span class="typing-dot w-2 h-2 rounded-full" style="background-color: var(--accent);"></span><span class="typing-dot w-2 h-2 rounded-full" style="background-color: var(--accent);"></span><span class="typing-dot w-2 h-2 rounded-full" style="background-color: var(--accent);"></span></div>`;
+          container.appendChild(typing);
+        }
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function renderLibrary() {
+        const list = el("libraryList");
+        list.innerHTML = "";
+        el("libraryCountBadge").textContent = String(state.books.length);
+        if (!state.books.length) {
+          list.innerHTML = `<div class="text-center py-12 px-4 text-muted text-sm"><p class="font-medium text-theme mb-1">Your shelf is empty</p><p class="text-xs">Tap any book on the home screen to start building your library!</p></div>`;
+          return;
+        }
+        state.books.forEach((book) => {
+          const masteredCount = Array.isArray(book.mastered) ? book.mastered.length : 0;
+          const total = book.original?.flashcards?.length || 5;
+          const langs = [...new Set(["EN", ...Object.keys(book.translations || {}).map((k) => getLangMeta(k.split(":")[0]).short)])];
+          const isCur = state.currentBook && state.currentBook.id === book.id;
+
+          const card = document.createElement("div");
+          card.className = `p-4 rounded-2xl transition ${isCur ? "surface-tint" : "surface-soft hover:opacity-95"}`;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <button type="button" data-open-id="${escapeHtml(book.id)}" class="text-left flex-1 min-w-0">
+                <p class="font-serif text-base font-semibold text-theme truncate">${escapeHtml(book.original.title)}</p>
+                <p class="text-[11px] text-muted mt-0.5">${book.markedRead ? "✓ Read • " : ""}${masteredCount}/${total} cards</p>
+              </button>
+              <button type="button" data-delete-id="${escapeHtml(book.id)}" class="p-1.5 rounded-lg text-muted hover:text-red-600 text-xs" title="Remove">🗑</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-3">
+              <div class="flex flex-wrap gap-1">${langs.slice(0, 5).map((c) => `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded surface text-muted">${escapeHtml(c)}</span>`).join("")}</div>
+              <button type="button" data-open-id="${escapeHtml(book.id)}" class="text-xs font-semibold" style="color: var(--accent-text);">Open →</button>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+
+        list.querySelectorAll("[data-open-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const found = state.books.find((b) => b.id === btn.getAttribute("data-open-id"));
+            if (!found) return;
+            state.currentBook = found;
+            state.activeLang = "en-IN";
+            state.activeTab = "read";
+            state.currentCardIdx = 0;
+            state.isFlipped = false;
+            state.hintVisible = false;
+            stopAudio();
+            renderStudyWorkspace();
+            closeLibrary();
+          });
+        });
+
+        list.querySelectorAll("[data-delete-id]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute("data-delete-id");
+            state.books = state.books.filter((b) => b.id !== id);
+            saveBooks();
+            if (state.currentBook && state.currentBook.id === id) {
+              state.currentBook = null;
+              stopAudio();
+              setView("home");
+            }
+            renderLibrary();
+            updateStatsUI();
+          });
+        });
+      }
+
+      function renderQuotesVault() {
+        const list = el("quotesVaultList");
+        list.innerHTML = "";
+        el("quoteCountBadge").textContent = String(state.quotes.length);
+        if (!state.quotes.length) {
+          list.innerHTML = `<div class="text-center py-12 px-4 text-muted text-sm"><p class="font-medium text-theme mb-1">No saved quotes yet</p><p class="text-xs">Click "Save Quote" on any Golden Line while reading to collect favorites here.</p></div>`;
+          return;
+        }
+        state.quotes.forEach((q, idx) => {
+          const card = document.createElement("div");
+          card.className = "surface-tint rounded-2xl p-4 space-y-2";
+          card.innerHTML = `
+            <p class="font-serif italic text-sm text-theme leading-relaxed indic-text">“${escapeHtml(q.text)}”</p>
+            <div class="flex items-center justify-between text-[11px] text-muted">
+              <span class="truncate font-medium">${escapeHtml(q.book || "")}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-copy-q="${idx}" class="font-semibold hover:underline" style="color: var(--accent-text);">Copy</button>
+                <button type="button" data-del-q="${idx}" class="hover:text-red-600">✕</button>
+              </div>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+        list.querySelectorAll("[data-copy-q]").forEach((b) => {
+          b.addEventListener("click", async () => {
+            const q = state.quotes[Number(b.getAttribute("data-copy-q"))];
+            try { await navigator.clipboard.writeText(`“${q.text}” — ${q.book}`); showToast("Quote copied!", "success"); } catch {}
+          });
+        });
+        list.querySelectorAll("[data-del-q]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.quotes.splice(Number(b.getAttribute("data-del-q")), 1);
+            saveQuotes();
+            renderQuotesVault();
+          });
+        });
+      }
+
+      function openLibrary() {
+        renderLibrary();
+        renderQuotesVault();
+        el("libraryBackdrop").classList.remove("hidden");
+        el("libraryDrawer").classList.remove("translate-x-full");
+      }
+      function closeLibrary() {
+        el("libraryBackdrop").classList.add("hidden");
+        el("libraryDrawer").classList.add("translate-x-full");
+      }
+
+      function stopAudio() {
+        const audio = el("audioElement");
+        audio.pause();
+        audio.removeAttribute("src");
+        if (state.audioUrl) {
+          URL.revokeObjectURL(state.audioUrl);
+          state.audioUrl = null;
+        }
+        el("audioPlayerBar").classList.add("hidden");
+      }
+
+      // ---- API Actions ----
+      async function discoverBook(bookTitle) {
+        const clean = (bookTitle || "").trim();
+        if (clean.length < 2 || state.isBusy) return;
+        state.isBusy = true;
+        el("loadingTitle").textContent = `Opening “${clean}”...`;
+        el("loadingSubtitle").textContent = "Crafting your 3-minute micro-chapter, 5 takeaways & flashcards via Sarvam AI.";
+        setView("loading");
+
+        try {
+          const res = await fetch("/api/discover", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ book_title: clean }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Could not load this book.");
+
+          const book = {
+            id: `bk_${Date.now()}`,
+            createdAt: new Date().toISOString(),
+            sourceText: data.reading_text,
+            author_or_context: data.author_or_context,
+            read_time_minutes: data.read_time_minutes || 3,
+            next_reads: data.next_reads || [],
+            truncated: false,
+            markedRead: false,
+            original: {
+              title: data.title,
+              reading_text: data.reading_text,
+              key_concept: data.key_concept,
+              golden_quote: data.golden_quote,
+              summary: data.summary,
+              flashcards: data.flashcards,
+            },
+            translations: {},
+            quizzes: {},
+            mastered: [],
+            chat: [],
+          };
+
+          state.currentBook = book;
+          state.activeLang = "en-IN";
+          state.activeTab = "read";
+          state.currentCardIdx = 0;
+          state.isFlipped = false;
+          state.hintVisible = false;
+          stopAudio();
+          el("discoverInput").value = "";
+
+          upsertCurrentBook();
+          renderStudyWorkspace();
+        } catch (err) {
+          showToast(err.message, "error");
+          setView("home");
+        } finally {
+          state.isBusy = false;
+        }
+      }
+
+      async function handlePdfUpload(file) {
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".pdf")) {
+          showToast("Please select a valid .pdf file.", "error");
+          return;
+        }
+        const statusBox = el("pdfStatus");
+        const statusText = el("pdfStatusText");
+        statusBox.classList.remove("hidden");
+        statusBox.className = "mt-3 px-4 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 border surface-soft";
+        statusText.textContent = `Extracting text from ${file.name}...`;
+
+        const formData = new FormData();
+        formData.append("file", file);
+        try {
+          const res = await fetch("/api/extract-pdf", { method: "POST", body: formData });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Could not read PDF.");
+
+          el("passageInput").value = data.text;
+          if (!el("titleInput").value.trim()) el("titleInput").value = data.title || "";
+          el("charCountLabel").textContent = `${data.char_count.toLocaleString()} characters • ~${data.read_time_minutes || 1} min read`;
+
+          statusBox.className = "mt-3 px-4 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 border bg-emerald-500/10 border-emerald-500/40 text-emerald-700";
+          statusText.textContent = `Extracted ${data.pages} page(s) · ~${data.read_time_minutes || 1} min read`;
+
+          if (el("autoAnalyzePdf").checked) {
+            await analyzePassage();
+          } else {
+            showToast("PDF ready! Click Turn into Study Pack.", "success");
+          }
+        } catch (err) {
+          statusBox.className = "mt-3 px-4 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 border bg-red-500/10 border-red-500/40 text-red-700";
+          statusText.textContent = err.message;
+          showToast(err.message, "error");
+        }
+      }
+
+      async function analyzePassage() {
+        const text = el("passageInput").value.trim();
+        const title = el("titleInput").value.trim();
+        if (text.length < 40) {
+          showToast("Please paste at least a short paragraph (40+ characters).", "warn");
+          return;
+        }
+        state.isBusy = true;
+        el("loadingTitle").textContent = "Analyzing your chapter...";
+        el("loadingSubtitle").textContent = "Extracting core thesis, golden quote, 5 takeaways & flashcards.";
+        setView("loading");
+
+        try {
+          const res = await fetch("/api/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, text }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Failed to analyze chapter.");
+
+          const book = {
+            id: `bk_${Date.now()}`,
+            createdAt: new Date().toISOString(),
+            sourceText: text.slice(0, 20000),
+            author_or_context: "From your reading",
+            read_time_minutes: data.read_time_minutes || 2,
+            next_reads: data.next_reads || [],
+            truncated: Boolean(data.truncated),
+            markedRead: false,
+            original: {
+              title: data.title,
+              reading_text: text.slice(0, 20000),
+              key_concept: data.key_concept,
+              golden_quote: data.golden_quote,
+              summary: data.summary,
+              flashcards: data.flashcards,
+            },
+            translations: {},
+            quizzes: {},
+            mastered: [],
+            chat: [],
+          };
+
+          state.currentBook = book;
+          state.activeLang = "en-IN";
+          state.activeTab = "takeaways";
+          state.currentCardIdx = 0;
+          state.isFlipped = false;
+          state.hintVisible = false;
+          stopAudio();
+          upsertCurrentBook();
+          renderStudyWorkspace();
+          showToast("Study pack ready! Enjoy exploring.", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+          setView("home");
+        } finally {
+          state.isBusy = false;
+        }
+      }
+
+      async function translateActiveBook() {
+        const book = state.currentBook;
+        if (!book) return;
+        const target = el("langSelect").value;
+        const mode = el("modeSelect").value;
+
+        if (target === "en-IN") {
+          state.activeLang = "en-IN";
+          state.activeMode = mode;
+          stopAudio();
+          renderStudyWorkspace();
+          return;
+        }
+
+        const cacheKey = `${target}:${mode}`;
+        if (book.translations?.[cacheKey]) {
+          state.activeLang = target;
+          state.activeMode = mode;
+          stopAudio();
+          renderStudyWorkspace();
+          showToast(`Loaded cached ${getLangMeta(target).name}.`, "info");
+          return;
+        }
+
+        if (state.isTranslating) return;
+        state.isTranslating = true;
+        el("translateBtn").disabled = true;
+        el("translateBtnText").textContent = "Translating...";
+
+        try {
+          const origReading = book.original.reading_text || "";
+          const sendReading = origReading.length <= 4500 ? origReading : "";
+
+          const res = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              target_language_code: target,
+              source_language_code: "auto",
+              mode,
+              title: book.original.title,
+              key_concept: book.original.key_concept,
+              golden_quote: book.original.golden_quote || "",
+              reading_text: sendReading,
+              summary: book.original.summary,
+              flashcards: book.original.flashcards,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Translation failed.");
+
+          book.translations = book.translations || {};
+          book.translations[cacheKey] = {
+            title: data.title,
+            key_concept: data.key_concept,
+            golden_quote: data.golden_quote || book.original.golden_quote,
+            reading_text: data.reading_text || book.original.reading_text,
+            summary: data.summary,
+            flashcards: data.flashcards,
+          };
+          state.activeLang = target;
+          state.activeMode = mode;
+          stopAudio();
+          upsertCurrentBook();
+          renderStudyWorkspace();
+          showToast(`Now reading in ${getLangMeta(target).name} via Mayura!`, "success");
+        } catch (err) {
+          el("langSelect").value = state.activeLang;
+          el("modeSelect").value = state.activeMode;
+          showToast(err.message, "error");
+        } finally {
+          state.isTranslating = false;
+          el("translateBtn").disabled = false;
+          const hasCache = state.activeLang === "en-IN" || Boolean(book.translations?.[`${state.activeLang}:${state.activeMode}`]);
+          el("translateBtnText").textContent = state.activeLang === "en-IN" ? "English" : hasCache ? "Translated ✓" : "Translate";
+        }
+      }
+
+      async function speakText(text, label) {
+        if (state.isTtsBusy) return;
+        const clean = (text || "").trim();
+        if (!clean) return;
+        const cacheKey = `${state.activeLang}:${state.activeMode}`;
+        const isTranslatedShown = state.activeLang === "en-IN" || Boolean(state.currentBook?.translations?.[cacheKey]);
+        const language_code = isTranslatedShown ? state.activeLang : "en-IN";
+        const speaker = el("speakerSelect").value || "shubh";
+        const pace = Number(el("paceSelect").value) || 1.0;
+
+        state.isTtsBusy = true;
+        el("listenMainBtn").disabled = true;
+        el("listenMainBtnText").textContent = "Loading...";
+
+        try {
+          const res = await fetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: clean.slice(0, 6000), language_code, speaker, pace }),
+          });
+          if (!res.ok) {
+            let detail = "Could not synthesize audio.";
+            try { detail = (await res.json()).detail || detail; } catch {}
+            throw new Error(detail);
+          }
+          const blob = await res.blob();
+          stopAudio();
+          state.audioUrl = URL.createObjectURL(blob);
+          const audio = el("audioElement");
+          audio.src = state.audioUrl;
+          el("audioLabel").textContent = `${label} · ${getLangMeta(language_code).name}`;
+          el("audioPlayerBar").classList.remove("hidden");
+          try { await audio.play(); } catch {}
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          state.isTtsBusy = false;
+          el("listenMainBtn").disabled = false;
+          el("listenMainBtnText").textContent = "Listen";
+        }
+      }
+
+      async function sendChatMessage(rawText) {
+        const book = state.currentBook;
+        const msg = (rawText || "").trim();
+        if (!book || !msg || state.isChatBusy) return;
+        book.chat = book.chat || [];
+        book.chat.push({ role: "user", content: msg });
+        el("chatInput").value = "";
+        state.isChatBusy = true;
+        el("chatSendBtn").disabled = true;
+        renderChat();
+
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: book.original.title,
+              text: book.sourceText,
+              summary: book.original.summary,
+              messages: book.chat,
+              language_code: state.activeLang,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Chat reply failed.");
+          book.chat.push({ role: "assistant", content: data.reply });
+          upsertCurrentBook();
+          awardXP(10, "Curiosity bonus");
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          state.isChatBusy = false;
+          el("chatSendBtn").disabled = false;
+          renderChat();
+        }
+      }
+
+      function markCard(masteredFlag) {
+        const book = state.currentBook;
+        if (!book) return;
+        const set = new Set(book.mastered || []);
+        const wasDone = set.has(state.currentCardIdx);
+        const total = (getActiveContent()?.flashcards || []).length;
+
+        if (masteredFlag) {
+          set.add(state.currentCardIdx);
+          if (!wasDone) {
+            state.stats.totalMasteredEver = (state.stats.totalMasteredEver || 0) + 1;
+            if (set.size === total && total > 0) {
+              fireConfetti();
+              awardXP(65, "All 5 cards mastered! (+50 bonus)");
+            } else {
+              awardXP(15, "Card mastered!");
+            }
+          }
+        } else {
+          set.delete(state.currentCardIdx);
+        }
+
+        book.mastered = [...set];
+        upsertCurrentBook();
+        if (state.currentCardIdx < total - 1) {
+          state.currentCardIdx += 1;
+          state.isFlipped = false;
+          state.hintVisible = false;
+        }
+        renderFlashcards();
+      }
+
+      async function checkHealth() {
+        try {
+          const res = await fetch("/api/health");
+          if (!res.ok) return;
+          const data = await res.json();
+          if (Array.isArray(data.languages) && data.languages.length) state.languages = data.languages;
+          if (Array.isArray(data.speakers) && data.speakers.length) state.speakers = data.speakers;
+          populateSelectors();
+          el("apiWarningBanner").classList.toggle("hidden", Boolean(data.api_key_configured));
+        } catch {}
+      }
+
+      function bindEvents() {
+        // Themes
+        document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+          btn.addEventListener("click", () => applyTheme(btn.getAttribute("data-theme-btn")));
+        });
+        el("themeCycleBtn").addEventListener("click", () => {
+          const order = ["paper", "sepia", "night"];
+          const next = order[(order.indexOf(state.prefs.theme) + 1) % order.length];
+          applyTheme(next);
+        });
+
+        // Home discovery
+        el("discoverForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = el("discoverInput").value.trim();
+          if (!val) {
+            showToast("Type any book title or tap a book card below!", "info");
+            return;
+          }
+          discoverBook(val);
+        });
+        document.querySelectorAll("[data-quick-book]").forEach((btn) => {
+          btn.addEventListener("click", () => discoverBook(btn.getAttribute("data-quick-book")));
+        });
+        el("surpriseMeBtn").addEventListener("click", () => {
+          const pick = SURPRISE_BOOKS[Math.floor(Math.random() * SURPRISE_BOOKS.length)];
+          discoverBook(pick);
+        });
+
+        // Own text / PDF collapsible
+        el("toggleOwnTextBtn").addEventListener("click", () => {
+          const panel = el("ownTextPanel");
+          const open = panel.classList.toggle("hidden");
+          el("ownTextChevron").textContent = open ? "Open ↓" : "Hide ↑";
+        });
+        el("tabPaste").addEventListener("click", () => {
+          el("pastePanel").classList.remove("hidden");
+          el("pdfPanel").classList.add("hidden");
+          el("tabPaste").className = "px-4 py-1.5 rounded-lg text-sm font-semibold surface text-theme transition";
+          el("tabPdf").className = "px-4 py-1.5 rounded-lg text-sm font-medium text-muted transition";
+        });
+        el("tabPdf").addEventListener("click", () => {
+          el("pdfPanel").classList.remove("hidden");
+          el("pastePanel").classList.add("hidden");
+          el("tabPdf").className = "px-4 py-1.5 rounded-lg text-sm font-semibold surface text-theme transition";
+          el("tabPaste").className = "px-4 py-1.5 rounded-lg text-sm font-medium text-muted transition";
+        });
+        el("viewExtractedBtn").addEventListener("click", () => el("tabPaste").click());
+        el("passageInput").addEventListener("input", () => {
+          const txt = el("passageInput").value;
+          const mins = txt.trim() ? Math.max(1, Math.ceil(txt.trim().split(/\s+/).length / 190)) : 0;
+          el("charCountLabel").textContent = `${txt.length.toLocaleString()} characters • ~${mins} min read`;
+        });
+        const dropZone = el("pdfDropZone");
+        el("pdfFileInput").addEventListener("change", (e) => {
+          const f = e.target.files?.[0];
+          if (f) handlePdfUpload(f);
+        });
+        ["dragenter", "dragover"].forEach((ev) => dropZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropZone.style.borderColor = "var(--accent)";
+        }));
+        ["dragleave", "drop"].forEach((ev) => dropZone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropZone.style.borderColor = "";
+        }));
+        dropZone.addEventListener("drop", (e) => {
+          const f = e.dataTransfer?.files?.[0];
+          if (f) handlePdfUpload(f);
+        });
+        el("analyzeBtn").addEventListener("click", analyzePassage);
+
+        // Navigation
+        el("brandBtn").addEventListener("click", () => { stopAudio(); setView("home"); });
+        el("backHomeBtn").addEventListener("click", () => { stopAudio(); setView("home"); });
+        document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => switchStudioTab(btn.getAttribute("data-studio-tab")));
+        });
+        el("jumpCardsBtn").addEventListener("click", () => switchStudioTab("cards"));
+        el("toFlashcardsFromSummary").addEventListener("click", () => switchStudioTab("cards"));
+        el("toQuizFromSummary").addEventListener("click", () => switchStudioTab("quiz"));
+
+        // Font size + scroll reading progress
+        el("fontMinusBtn").addEventListener("click", () => {
+          state.prefs.fontSize = Math.max(0.95, Number((state.prefs.fontSize - 0.1).toFixed(2)));
+          el("readingBody").style.fontSize = `${state.prefs.fontSize}rem`;
+          savePrefs();
+        });
+        el("fontPlusBtn").addEventListener("click", () => {
+          state.prefs.fontSize = Math.min(1.55, Number((state.prefs.fontSize + 0.1).toFixed(2)));
+          el("readingBody").style.fontSize = `${state.prefs.fontSize}rem`;
+          savePrefs();
+        });
+        window.addEventListener("scroll", updateReadingProgress, { passive: true });
+
+        // Mark chapter read
+        el("markReadBtn").addEventListener("click", () => {
+          const book = state.currentBook;
+          if (!book || book.markedRead) return;
+          book.markedRead = true;
+          upsertCurrentBook();
+          fireConfetti();
+          awardXP(30, "Chapter finished!", true);
+          renderStudyWorkspace();
+        });
+
+        // Golden quote actions
+        el("saveQuoteBtn").addEventListener("click", () => {
+          const content = getActiveContent();
+          const text = content?.golden_quote || content?.key_concept || "";
+          if (!text) return;
+          if (!state.quotes.some((q) => q.text === text)) {
+            state.quotes.unshift({ text, book: content.title || state.currentBook?.original?.title || "" });
+            saveQuotes();
+            el("saveQuoteBtn").textContent = "★ Saved";
+            awardXP(5, "Quote saved to vault!");
+          } else {
+            showToast("Already saved in your Quotes Vault.", "info");
+          }
+        });
+        el("copyQuoteBtn").addEventListener("click", async () => {
+          const content = getActiveContent();
+          const text = content?.golden_quote || "";
+          try { await navigator.clipboard.writeText(`“${text}” — ${content.title}`); showToast("Quote copied!", "success"); } catch {}
+        });
+
+        // Rain ambience
+        el("rainToggleBtn").addEventListener("click", toggleRain);
+
+        // Translate
+        el("langSelect").addEventListener("change", translateActiveBook);
+        el("modeSelect").addEventListener("change", () => { if (el("langSelect").value !== "en-IN") translateActiveBook(); });
+        el("translateBtn").addEventListener("click", translateActiveBook);
+
+        // Audio
+        const speakSmart = () => {
+          const c = getActiveContent();
+          if (!c) return;
+          if (state.activeTab === "read" && c.reading_text) {
+            speakText(`${c.title}. ${c.reading_text}`, "Chapter");
+          } else {
+            speakText(`${c.title}. ${c.key_concept}. ${(c.summary || []).join(". ")}`, "Summary");
+          }
+        };
+        el("listenMainBtn").addEventListener("click", speakSmart);
+        el("listenChapterBtn").addEventListener("click", () => {
+          const c = getActiveContent();
+          if (c) speakText(`${c.title}. ${c.reading_text || c.summary.join(". ")}`, "Chapter");
+        });
+        el("listenSummaryBtn").addEventListener("click", () => {
+          const c = getActiveContent();
+          if (c) speakText(`${c.title}. ${c.key_concept}. ${(c.summary || []).join(". ")}`, "Summary");
+        });
+        el("speakCardFrontBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          const card = getActiveContent()?.flashcards?.[state.currentCardIdx];
+          if (card) speakText(card.question, `Card ${state.currentCardIdx + 1} Question`);
+        });
+        el("speakCardBackBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          const card = getActiveContent()?.flashcards?.[state.currentCardIdx];
+          if (card) speakText(card.answer, `Card ${state.currentCardIdx + 1} Answer`);
+        });
+
+        const audioEl = el("audioElement");
+        const setEq = (on) => el("eqBars").querySelectorAll(".eq-bar").forEach((b) => { b.style.animationPlayState = on ? "running" : "paused"; });
+        setEq(false);
+        audioEl.addEventListener("play", () => setEq(true));
+        audioEl.addEventListener("pause", () => setEq(false));
+        audioEl.addEventListener("ended", () => setEq(false));
+
+        // Copy summary
+        el("copySummaryBtn").addEventListener("click", async () => {
+          const c = getActiveContent();
+          if (!c) return;
+          const out = `${c.title}\n\n${c.key_concept}\n\n` + (c.summary || []).map((b, i) => `${i + 1}. ${b}`).join("\n");
+          try { await navigator.clipboard.writeText(out); showToast("Takeaways copied!", "success"); } catch {}
+        });
+
+        // Flashcards
+        el("activeCardWrapper").addEventListener("click", () => {
+          state.isFlipped = !state.isFlipped;
+          el("activeCardInner").classList.toggle("is-flipped", state.isFlipped);
+        });
+        el("activeCardWrapper").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            state.isFlipped = !state.isFlipped;
+            el("activeCardInner").classList.toggle("is-flipped", state.isFlipped);
+          }
+        });
+        el("hintToggleBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.hintVisible = !state.hintVisible;
+          renderFlashcards();
+        });
+        el("prevCardBtn").addEventListener("click", () => {
+          const len = getActiveContent()?.flashcards?.length || 1;
+          state.currentCardIdx = (state.currentCardIdx - 1 + len) % len;
+          state.isFlipped = false; state.hintVisible = false;
+          renderFlashcards();
+        });
+        el("nextCardBtn").addEventListener("click", () => {
+          const len = getActiveContent()?.flashcards?.length || 1;
+          state.currentCardIdx = (state.currentCardIdx + 1) % len;
+          state.isFlipped = false; state.hintVisible = false;
+          renderFlashcards();
+        });
+        el("gotItBtn").addEventListener("click", () => markCard(true));
+        el("reviewAgainBtn").addEventListener("click", () => markCard(false));
+        el("deckViewBtn").addEventListener("click", () => { state.viewMode = "deck"; renderFlashcards(); });
+        el("gridViewBtn").addEventListener("click", () => { state.viewMode = "grid"; renderFlashcards(); });
+
+        document.addEventListener("keydown", (e) => {
+          if (el("studySection").classList.contains("hidden") || state.activeTab !== "cards" || state.viewMode !== "deck") return;
+          const tag = (e.target.tagName || "").toLowerCase();
+          if (tag === "input" || tag === "textarea" || tag === "select") return;
+          if (e.code === "Space") {
+            e.preventDefault();
+            state.isFlipped = !state.isFlipped;
+            el("activeCardInner").classList.toggle("is-flipped", state.isFlipped);
+          } else if (e.code === "ArrowRight") el("nextCardBtn").click();
+          else if (e.code === "ArrowLeft") el("prevCardBtn").click();
+        });
+
+        // Quiz
+        el("regenQuizBtn").addEventListener("click", () => generateQuiz(true));
+
+        // Chat
+        el("chatForm").addEventListener("submit", (e) => { e.preventDefault(); sendChatMessage(el("chatInput").value); });
+        el("chatInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChatMessage(el("chatInput").value); }
+        });
+        el("clearChatBtn").addEventListener("click", () => {
+          if (!state.currentBook) return;
+          state.currentBook.chat = [];
+          upsertCurrentBook();
+          renderChat();
+        });
+
+        // Drawer tabs (Chapters / Quotes)
+        el("libraryBtn").addEventListener("click", openLibrary);
+        el("closeLibraryBtn").addEventListener("click", closeLibrary);
+        el("libraryBackdrop").addEventListener("click", closeLibrary);
+        el("drawerTabBooks").addEventListener("click", () => {
+          el("libraryList").classList.remove("hidden");
+          el("quotesVaultList").classList.add("hidden");
+          el("drawerTabBooks").className = "flex-1 py-2 rounded-xl text-xs font-semibold btn-accent";
+          el("drawerTabQuotes").className = "flex-1 py-2 rounded-xl text-xs font-semibold surface-soft text-muted";
+        });
+        el("drawerTabQuotes").addEventListener("click", () => {
+          el("quotesVaultList").classList.remove("hidden");
+          el("libraryList").classList.add("hidden");
+          el("drawerTabQuotes").className = "flex-1 py-2 rounded-xl text-xs font-semibold btn-accent";
+          el("drawerTabBooks").className = "flex-1 py-2 rounded-xl text-xs font-semibold surface-soft text-muted";
+          renderQuotesVault();
+        });
+
+        // Streak & daily goal modal
+        el("streakBtn").addEventListener("click", () => { updateStatsUI(); el("streakModal").classList.remove("hidden"); });
+        el("closeStreakBtn").addEventListener("click", () => el("streakModal").classList.add("hidden"));
+        el("streakModal").addEventListener("click", (e) => { if (e.target === el("streakModal")) el("streakModal").classList.add("hidden"); });
+        document.querySelectorAll("[data-goal]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.stats.dailyGoal = Number(btn.getAttribute("data-goal")) || 1;
+            saveStats();
+          });
+        });
+      }
+
+      // Init
+      loadLocal();
+      applyTheme(state.prefs.theme);
+      populateSelectors();
+      renderHome();
+      updateStatsUI();
+      renderLibrary();
+      el("quoteCountBadge").textContent = String(state.quotes.length);
+      bindEvents();
+      checkHealth();
+    })();
+  </script>
+</body>
+</html>
