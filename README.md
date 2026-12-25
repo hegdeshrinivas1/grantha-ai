@@ -2,7 +2,7 @@
 
 > **Make reading your favorite daily habit — in English and 10 Indian languages.**
 
-- **Live Demo:** _Add your Render live URL here after deployment_
+- **Live Demo:** https://grantha-ai.onrender.com
 
 ---
 
