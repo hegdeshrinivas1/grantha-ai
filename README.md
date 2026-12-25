@@ -2,11 +2,7 @@
 
 > **Make reading your favorite daily habit — in English and 10 Indian languages.**
 
-Built for the **Sarvam AI Year-End Hackathon** · **Track: Resolution 01 — Read More Books**
-
 - **Live Demo:** _Add your Render live URL here after deployment_
-- **Demo Video:** _Add your 60–90s demo video link here_
-- **Screenshots:** _Add 2–3 screenshots (Home shelf, Read mode in an Indian language, Flashcards)_
 
 ---
 
@@ -195,6 +191,3 @@ Open [http://localhost:8000](http://localhost:8000), tap any book card (or type 
 
 ---
 
-## License
-
-Built for the Sarvam AI Year-End Hackathon. Add an MIT license if you plan to open-source under MIT.
