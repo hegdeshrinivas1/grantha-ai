@@ -70,6 +70,8 @@ SPEAKERS: list[dict[str, str]] = [
     {"id": "pooja", "label": "Pooja (Gentle)"},
 ]
 VALID_SPEAKER_IDS = {s["id"] for s in SPEAKERS}
+SPEAKER_NAMES = {s["id"]: s["id"].capitalize() for s in SPEAKERS}
+PODCAST_SAMPLE_RATE = 22050
 
 app = FastAPI(
     title="grantha-ai",
@@ -461,6 +463,40 @@ class TTSRequest(BaseModel):
     language_code: str = Field(default="en-IN")
     speaker: str = Field(default="shubh")
     pace: float = Field(default=1.0, ge=0.5, le=2.0)
+
+
+class PodcastRequest(BaseModel):
+    title: str = Field(default="", max_length=200)
+    text: str = Field(..., min_length=40, max_length=120000)
+    summary: list[str] = Field(default_factory=list)
+    language_code: str = Field(default="en-IN")
+    host_a_speaker: str = Field(default="shubh")
+    host_b_speaker: str = Field(default="priya")
+    pace: float = Field(default=1.0, ge=0.75, le=1.5)
+
+
+class PodcastHost(BaseModel):
+    id: str
+    name: str
+    role: str
+
+
+class PodcastTurn(BaseModel):
+    index: int
+    host: Literal["A", "B"]
+    name: str
+    speaker_id: str
+    text: str
+    audio_base64: str
+
+
+class PodcastResponse(BaseModel):
+    episode_title: str
+    tagline: str
+    language_code: str
+    host_a: PodcastHost
+    host_b: PodcastHost
+    turns: list[PodcastTurn]
 
 
 # ---------------------------------------------------------------------------
@@ -933,6 +969,159 @@ def synthesize_speech(payload: TTSRequest) -> Response:
             "X-Sarvam-Language": lang_code,
             "X-Sarvam-Speaker": speaker,
         },
+    )
+
+
+def synthesize_turn_audio(
+    client: SarvamAI,
+    text: str,
+    language_code: str,
+    speaker_id: str,
+    pace: float,
+) -> str:
+    """Synthesize a single podcast turn to base64 MP3 with consistent sample rate."""
+    cleaned = clean_for_speech(text)[:MAX_TTS_CHUNK]
+    tts_resp = client.text_to_speech.convert(
+        text=cleaned,
+        language_code=language_code,
+        speaker=speaker_id,
+        pace=pace,
+        speech_sample_rate=PODCAST_SAMPLE_RATE,
+        model=TTS_MODEL,
+        output_audio_codec="mp3",
+    )
+    if not tts_resp.audios:
+        raise RuntimeError(f"Empty TTS audio for speaker {speaker_id}")
+    return tts_resp.audios[0]
+
+
+@app.post("/api/podcast", response_model=PodcastResponse)
+def generate_mini_podcast(payload: PodcastRequest) -> PodcastResponse:
+    """Generate a lively 6-8 turn 2-voice Mini Book Podcast via 105B + Bulbul v3."""
+    client = get_sarvam_client()
+    lang_code = payload.language_code if payload.language_code in LANGUAGES else "en-IN"
+    lang_name = LANGUAGES[lang_code]["name"]
+
+    host_a_id = payload.host_a_speaker if payload.host_a_speaker in VALID_SPEAKER_IDS else "shubh"
+    host_b_id = payload.host_b_speaker if payload.host_b_speaker in VALID_SPEAKER_IDS else "priya"
+    if host_b_id == host_a_id:
+        host_b_id = "priya" if host_a_id != "priya" else "shubh"
+
+    host_a_name = SPEAKER_NAMES[host_a_id]
+    host_b_name = SPEAKER_NAMES[host_b_id]
+    pace = max(0.75, min(1.5, float(payload.pace)))
+
+    passage = payload.text.strip()[:MAX_CHAT_CONTEXT_CHARS]
+    summary_block = "\n".join(f"- {b}" for b in payload.summary[:5])
+
+    lang_instruction = (
+        f"Write the episode_title, tagline, and EVERY spoken turn naturally in {lang_name} ({lang_code}) "
+        f"using native {lang_name} script (conversational, warm, easy to speak aloud — like a popular Indian podcast)."
+        if lang_code != "en-IN"
+        else "Write the episode_title, tagline, and every spoken turn in crisp, warm, natural conversational English."
+    )
+
+    system_prompt = (
+        f"You are a brilliant podcast producer for grantha-ai. Write a punchy, joyful 60-to-90-second "
+        f"two-host mini podcast discussing the book/chapter below.\n"
+        f"- Host A ({host_a_name}): curious, energetic, asks sharp questions & reacts naturally.\n"
+        f"- Host B ({host_b_name}): insightful storyteller, gives vivid analogies & practical takeaways.\n"
+        "Respond with STRICT JSON ONLY matching this exact schema:\n"
+        "{\n"
+        '  "episode_title": "Catchy 4-7 word episode title",\n'
+        '  "tagline": "One short teaser sentence (under 14 words)",\n'
+        '  "turns": [\n'
+        '    {"host": "A", "text": "Spoken line (1-2 crisp sentences, max 32 words)"},\n'
+        '    {"host": "B", "text": "Spoken line (1-2 crisp sentences, max 35 words)"}\n'
+        "  ]\n"
+        "}\n"
+        "Rules:\n"
+        "- Write EXACTLY 8 alternating turns starting with A (A, B, A, B, A, B, A, B).\n"
+        "- Keep it natural and human — no markdown, no stage directions like [laughs] or *pauses*, no speaker prefixes inside text.\n"
+        "- Ground every idea faithfully in the chapter. End turn 8 with one memorable takeaway line.\n"
+        f"- {lang_instruction}"
+    )
+
+    user_prompt = (
+        f"Chapter Title: {payload.title.strip() or 'Untitled Chapter'}\n"
+        + (f"Key Takeaways:\n{summary_block}\n\n" if summary_block else "\n")
+        + f"Passage:\n\"\"\"\n{passage}\n\"\"\""
+    )
+
+    try:
+        response = client.chat.completions(
+            model=CHAT_MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.65,
+            max_tokens=1600,
+        )
+        data = extract_json_object(response.choices[0].message.content or "")
+    except (ValueError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=502, detail=f"Could not generate podcast script ({exc}). Please retry.")
+    except Exception as exc:
+        raise handle_sarvam_error(exc, "write the podcast script")
+
+    raw_turns = data.get("turns") or []
+    cleaned_turns: list[tuple[Literal["A", "B"], str]] = []
+    for item in raw_turns:
+        if not isinstance(item, dict):
+            continue
+        raw_host = str(item.get("host") or "").strip().upper()
+        host: Literal["A", "B"] = "B" if raw_host == "B" else "A"
+        line = re.sub(r"\[[^\]]*\]", "", str(item.get("text") or "")).strip()
+        line = re.sub(rf"^({re.escape(host_a_name)}|{re.escape(host_b_name)}|Host\s*[AB])\s*:\s*", "", line, flags=re.IGNORECASE).strip()
+        if line:
+            cleaned_turns.append((host, line[:380]))
+        if len(cleaned_turns) == 8:
+            break
+
+    if len(cleaned_turns) < 2:
+        raise HTTPException(status_code=502, detail="Podcast script came back incomplete. Please try again.")
+
+    # Synthesize all turns concurrently using distinct Bulbul voices.
+    try:
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            futures = [
+                executor.submit(
+                    synthesize_turn_audio,
+                    client,
+                    line,
+                    lang_code,
+                    host_a_id if host == "A" else host_b_id,
+                    pace,
+                )
+                for host, line in cleaned_turns
+            ]
+            audio_list = [fut.result() for fut in futures]
+    except Exception as exc:
+        raise handle_sarvam_error(exc, "synthesize podcast audio")
+
+    turns = [
+        PodcastTurn(
+            index=i,
+            host=host,
+            name=host_a_name if host == "A" else host_b_name,
+            speaker_id=host_a_id if host == "A" else host_b_id,
+            text=line,
+            audio_base64=audio_b64,
+        )
+        for i, ((host, line), audio_b64) in enumerate(zip(cleaned_turns, audio_list))
+    ]
+
+    episode_title = str(data.get("episode_title") or payload.title or "grantha-ai Podcast").strip()[:140]
+    tagline = str(data.get("tagline") or "Two voices unpack this chapter in 60 seconds.").strip()[:160]
+
+    return PodcastResponse(
+        episode_title=episode_title,
+        tagline=tagline,
+        language_code=lang_code,
+        host_a=PodcastHost(id=host_a_id, name=host_a_name, role="Curiosity Host"),
+        host_b=PodcastHost(id=host_b_id, name=host_b_name, role="Insight Guide"),
+        turns=turns,
     )
 
 

@@ -395,7 +395,7 @@
           </h1>
 
           <p class="text-sm sm:text-base text-muted max-w-xl leading-relaxed">
-            No copying, no hunting for PDFs. Tap any book below or type a title to read a captivating micro-chapter, flip flashcards, take a quick quiz, translate across <strong class="text-theme">10 Indian languages</strong>, and listen hands-free.
+            No copying, no hunting for PDFs. Tap any book below or type a title to read a captivating micro-chapter, play a <strong class="text-theme">2-voice mini podcast</strong>, flip flashcards, take a quiz, and explore across <strong class="text-theme">10 Indian languages</strong>.
           </p>
 
           <!-- Zero-Friction Instant Book Search Bar -->
@@ -704,6 +704,7 @@
       <!-- Studio Navigation Tabs -->
       <div class="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist">
         <button type="button" data-studio-tab="read" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition">📖 Read</button>
+        <button type="button" data-studio-tab="podcast" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">🎙️ Podcast <span class="ml-1 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-orange-500/20" style="color: var(--accent-text);">New</span></button>
         <button type="button" data-studio-tab="takeaways" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">✨ Takeaways</button>
         <button type="button" data-studio-tab="cards" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">🃏 Flashcards <span id="tabCardsBadge" class="ml-1 text-[11px] opacity-80">0/5</span></button>
         <button type="button" data-studio-tab="quiz" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">🎯 Quick Quiz</button>
@@ -759,7 +760,115 @@
         </div>
       </div>
 
-      <!-- TAB 2: TAKEAWAYS -->
+      <!-- TAB 2: 2-VOICE MINI BOOK PODCAST -->
+      <div id="tabPanelPodcast" class="studio-panel hidden max-w-3xl mx-auto space-y-5">
+        <div class="surface-elevated rounded-3xl overflow-hidden">
+          <!-- Studio Cover Card -->
+          <div class="p-6 sm:p-7 text-white relative overflow-hidden" style="background: linear-gradient(135deg, #1e1b4b 0%, #3b1d36 55%, #9a3412 100%);">
+            <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-white/10 blur-2xl"></div>
+            <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-orange-200">
+                  <span>🎙️</span>
+                  <span>2-Voice Mini Book Podcast</span>
+                  <span class="px-2 py-0.5 rounded-full bg-white/15 text-white" id="podcastLangBadge">English</span>
+                </div>
+                <h3 id="podcastEpisodeTitle" class="font-serif text-2xl sm:text-3xl font-semibold leading-tight indic-text">Turn this chapter into a lively show</h3>
+                <p id="podcastTagline" class="text-xs sm:text-sm text-white/80 indic-text">Two Bulbul voices unpack the big ideas in ~60 seconds — great for commuting.</p>
+              </div>
+              <div class="shrink-0 flex items-center gap-2 text-xs font-semibold">
+                <span class="px-3 py-1.5 rounded-full bg-white/15 text-white">+25 XP</span>
+              </div>
+            </div>
+
+            <!-- Host Pickers + Generate CTA -->
+            <div class="relative mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center gap-2.5">
+              <label class="flex items-center gap-1.5 text-xs text-white/85">
+                <span>Host A</span>
+                <select id="podHostASelect" class="px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/20 text-white text-xs font-medium focus:outline-none"></select>
+              </label>
+              <span class="text-white/50 text-xs">×</span>
+              <label class="flex items-center gap-1.5 text-xs text-white/85">
+                <span>Host B</span>
+                <select id="podHostBSelect" class="px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/20 text-white text-xs font-medium focus:outline-none"></select>
+              </label>
+              <select id="podPaceSelect" title="Podcast speed" class="px-2 py-1.5 rounded-lg bg-white/15 border border-white/20 text-white text-xs font-medium focus:outline-none">
+                <option value="0.9">0.9x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.1">1.1x</option>
+                <option value="1.25">1.25x</option>
+              </select>
+              <button
+                id="generatePodcastBtn"
+                type="button"
+                class="ml-auto inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-white text-stone-900 hover:bg-orange-50 disabled:opacity-60 font-semibold text-xs sm:text-sm shadow-sm transition"
+              >
+                <span id="generatePodcastBtnText">Generate Podcast ✨</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Podcast Body (Empty / Loading / Player + Synced Transcript) -->
+          <div id="podcastBody" class="p-5 sm:p-7 space-y-5">
+            <div id="podcastEmpty" class="text-center py-8 space-y-2">
+              <p class="font-serif text-xl font-semibold text-theme">Pick two hosts & hit Generate</p>
+              <p class="text-xs sm:text-sm text-muted max-w-md mx-auto">Uses <code>sarvam-105b-conversations</code> to write an 8-turn dialogue and <code>bulbul:v3</code> to voice both hosts in parallel — in English or your selected Indian language.</p>
+            </div>
+
+            <div id="podcastLoading" class="hidden py-10 text-center space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-2xl accent-pill flex items-center justify-center">
+                <svg class="w-6 h-6 spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+              </div>
+              <p id="podcastLoadingText" class="font-serif text-lg font-semibold text-theme">Recording your episode...</p>
+              <p class="text-xs text-muted">Writing script & synthesizing both voices in parallel (~6–10 seconds).</p>
+            </div>
+
+            <div id="podcastPlayerWrap" class="hidden space-y-5">
+              <!-- Transport Controls -->
+              <div class="surface-soft rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <button id="podPrevBtn" type="button" class="w-9 h-9 rounded-full surface hover:opacity-85 flex items-center justify-center text-sm" title="Previous line">⏮</button>
+                    <button id="podPlayBtn" type="button" class="w-12 h-12 rounded-full btn-accent flex items-center justify-center text-lg shadow-sm transition" title="Play / Pause">▶</button>
+                    <button id="podNextBtn" type="button" class="w-9 h-9 rounded-full surface hover:opacity-85 flex items-center justify-center text-sm" title="Next line">⏭</button>
+                    <div class="ml-1">
+                      <div class="flex items-center gap-2">
+                        <div id="podEqBars" class="flex items-end gap-0.5 h-3.5 w-4">
+                          <span class="eq-bar w-0.5 rounded-full h-1/3" style="background-color: var(--accent);"></span>
+                          <span class="eq-bar w-0.5 rounded-full h-2/3" style="background-color: var(--accent);"></span>
+                          <span class="eq-bar w-0.5 rounded-full h-1/2" style="background-color: var(--accent);"></span>
+                          <span class="eq-bar w-0.5 rounded-full h-3/4" style="background-color: var(--accent);"></span>
+                        </div>
+                        <span id="podNowSpeaker" class="text-xs sm:text-sm font-semibold text-theme">Ready to play</span>
+                      </div>
+                      <p id="podTurnCounter" class="text-[11px] text-muted">Turn 1 / 8</p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <button id="podDownloadBtn" type="button" class="px-3 py-1.5 rounded-xl surface hover:opacity-85 text-xs font-semibold text-theme transition">⬇ Download MP3</button>
+                    <button id="podCopyScriptBtn" type="button" class="px-3 py-1.5 rounded-xl surface hover:opacity-85 text-xs font-medium text-muted transition">Copy Script</button>
+                  </div>
+                </div>
+
+                <!-- Episode Progress Bar -->
+                <div class="h-2 rounded-full overflow-hidden" style="background-color: var(--border);">
+                  <div id="podProgressFill" class="h-full rounded-full transition-all duration-200" style="width: 0%; background: linear-gradient(90deg, #4338ca, #ea580c);"></div>
+                </div>
+              </div>
+
+              <!-- Live Synced Transcript -->
+              <div class="space-y-2">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-muted">Synced Transcript · Click any line to jump</p>
+                <div id="podcastTranscript" class="space-y-2.5 max-h-[26rem] overflow-y-auto pr-1"></div>
+              </div>
+              <audio id="podcastAudio" class="hidden"></audio>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: TAKEAWAYS -->
       <div id="tabPanelTakeaways" class="studio-panel hidden max-w-3xl mx-auto space-y-5">
         <div class="surface-tint rounded-2xl p-6 space-y-2">
           <p class="text-[11px] font-bold uppercase tracking-[0.14em]" style="color: var(--accent-text);">Core Thesis</p>
@@ -1122,6 +1231,11 @@
         isChatBusy: false,
         rainAudio: null,
         rainOn: false,
+        podcasts: {},
+        activePodcast: null,
+        podTurnIdx: 0,
+        podPlaying: false,
+        podBusy: false,
       };
 
       const el = (id) => document.getElementById(id);
@@ -1486,13 +1600,20 @@
           langSel.appendChild(opt);
         });
         const spkSel = el("speakerSelect");
-        spkSel.innerHTML = "";
+        const podA = el("podHostASelect");
+        const podB = el("podHostBSelect");
+        [spkSel, podA, podB].forEach((sel) => { if (sel) sel.innerHTML = ""; });
         state.speakers.forEach((spk) => {
-          const opt = document.createElement("option");
-          opt.value = spk.id;
-          opt.textContent = spk.label;
-          spkSel.appendChild(opt);
+          [spkSel, podA, podB].forEach((sel) => {
+            if (!sel) return;
+            const opt = document.createElement("option");
+            opt.value = spk.id;
+            opt.textContent = spk.label;
+            sel.appendChild(opt);
+          });
         });
+        if (podA) podA.value = "shubh";
+        if (podB) podB.value = state.speakers.some((s) => s.id === "priya") ? "priya" : (state.speakers[1]?.id || "shubh");
       }
 
       function getActiveContent() {
@@ -1524,6 +1645,7 @@
         state.activeTab = tab;
         const panels = {
           read: "tabPanelRead",
+          podcast: "tabPanelPodcast",
           takeaways: "tabPanelTakeaways",
           cards: "tabPanelCards",
           quiz: "tabPanelQuiz",
@@ -1540,6 +1662,7 @@
         });
         el("readingProgressTrack").classList.toggle("hidden", tab !== "read");
         if (tab === "read") updateReadingProgress();
+        if (tab === "podcast") renderPodcastTab();
         if (tab === "quiz") renderQuizTab();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -1998,6 +2121,23 @@
         el("libraryDrawer").classList.add("translate-x-full");
       }
 
+      function stopPodcast() {
+        const pa = el("podcastAudio");
+        if (pa) pa.pause();
+        state.podPlaying = false;
+        setPodEq(false);
+        const playBtn = el("podPlayBtn");
+        if (playBtn) playBtn.textContent = "▶";
+      }
+
+      function setPodEq(on) {
+        const eq = el("podEqBars");
+        if (!eq) return;
+        eq.querySelectorAll(".eq-bar").forEach((b) => {
+          b.style.animationPlayState = on ? "running" : "paused";
+        });
+      }
+
       function stopAudio() {
         const audio = el("audioElement");
         audio.pause();
@@ -2007,6 +2147,202 @@
           state.audioUrl = null;
         }
         el("audioPlayerBar").classList.add("hidden");
+        stopPodcast();
+      }
+
+      // ---- 2-Voice Mini Book Podcast ----
+      function base64ToUint8(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      function getPodcastCacheKey() {
+        if (!state.currentBook) return "";
+        return `${state.currentBook.id}:${state.activeLang}`;
+      }
+
+      function renderPodcastTab() {
+        const book = state.currentBook;
+        if (!book) return;
+        const langMeta = getLangMeta(state.activeLang);
+        el("podcastLangBadge").textContent = langMeta.code === "en-IN" ? "English" : `${langMeta.name} · ${langMeta.native}`;
+
+        const cached = state.podcasts[getPodcastCacheKey()] || null;
+        state.activePodcast = cached;
+
+        if (state.podBusy) {
+          el("podcastEmpty").classList.add("hidden");
+          el("podcastPlayerWrap").classList.add("hidden");
+          el("podcastLoading").classList.remove("hidden");
+          return;
+        }
+
+        el("podcastLoading").classList.add("hidden");
+        if (!cached) {
+          el("podcastEpisodeTitle").textContent = "Turn this chapter into a lively show";
+          el("podcastTagline").textContent = `Two Bulbul voices unpack “${book.original.title}” in ${langMeta.name} — ~60 seconds.`;
+          el("generatePodcastBtnText").textContent = "Generate Podcast ✨";
+          el("podcastEmpty").classList.remove("hidden");
+          el("podcastPlayerWrap").classList.add("hidden");
+          return;
+        }
+
+        el("podcastEpisodeTitle").textContent = cached.episode_title;
+        el("podcastTagline").textContent = cached.tagline;
+        el("generatePodcastBtnText").textContent = "Regenerate ↻";
+        el("podcastEmpty").classList.add("hidden");
+        el("podcastPlayerWrap").classList.remove("hidden");
+
+        renderPodcastTranscript();
+        updatePodcastStatusUI();
+      }
+
+      function renderPodcastTranscript() {
+        const ep = state.activePodcast;
+        const box = el("podcastTranscript");
+        if (!ep || !box) return;
+        box.innerHTML = "";
+        ep.turns.forEach((t, idx) => {
+          const isA = t.host === "A";
+          const isActive = idx === state.podTurnIdx;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.podTurn = String(idx);
+          btn.className = `w-full text-left p-3.5 rounded-2xl border transition flex items-start gap-3 ${
+            isActive
+              ? (isA ? "surface-tint ring-2 ring-orange-500/40" : "recall-surface ring-2 ring-indigo-500/40")
+              : "surface-soft hover:opacity-95"
+          }`;
+          btn.style.borderColor = isActive ? (isA ? "var(--accent)" : "var(--recall)") : "var(--border)";
+          btn.innerHTML = `
+            <span class="shrink-0 w-8 h-8 rounded-full text-white text-xs font-bold flex items-center justify-center shadow-sm" style="background-color: ${isA ? "var(--accent)" : "var(--recall)"};">
+              ${escapeHtml((t.name || t.host).charAt(0).toUpperCase())}
+            </span>
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold" style="color: ${isA ? "var(--accent-text)" : "var(--recall)"};">${escapeHtml(t.name)}</span>
+                <span class="text-[10px] text-muted">${isActive && state.podPlaying ? "Speaking..." : `#${idx + 1}`}</span>
+              </div>
+              <p class="text-sm text-theme leading-relaxed indic-text">${escapeHtml(t.text)}</p>
+            </div>
+          `;
+          btn.addEventListener("click", () => playPodcastTurn(idx));
+          box.appendChild(btn);
+        });
+      }
+
+      function updatePodcastStatusUI() {
+        const ep = state.activePodcast;
+        if (!ep) return;
+        const turn = ep.turns[state.podTurnIdx] || ep.turns[0];
+        el("podNowSpeaker").textContent = state.podPlaying ? `${turn.name} is speaking` : `Ready · ${turn.name}`;
+        el("podTurnCounter").textContent = `Turn ${state.podTurnIdx + 1} / ${ep.turns.length}`;
+        el("podPlayBtn").textContent = state.podPlaying ? "⏸" : "▶";
+        const pct = Math.round(((state.podTurnIdx + (state.podPlaying ? 0.5 : 0)) / ep.turns.length) * 100);
+        el("podProgressFill").style.width = `${Math.min(100, pct)}%`;
+        setPodEq(state.podPlaying);
+      }
+
+      function playPodcastTurn(idx) {
+        const ep = state.activePodcast;
+        if (!ep || !ep.turns[idx]) return;
+        // Stop single-voice TTS if playing
+        const mainAudio = el("audioElement");
+        if (mainAudio && !mainAudio.paused) mainAudio.pause();
+
+        state.podTurnIdx = idx;
+        const turn = ep.turns[idx];
+        const pa = el("podcastAudio");
+        pa.src = turn.url;
+        state.podPlaying = true;
+        renderPodcastTranscript();
+        updatePodcastStatusUI();
+
+        const activeBtn = el("podcastTranscript").querySelector(`[data-pod-turn="${idx}"]`);
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        pa.play().catch(() => {
+          state.podPlaying = false;
+          updatePodcastStatusUI();
+        });
+      }
+
+      async function generatePodcast() {
+        const book = state.currentBook;
+        if (!book || state.podBusy) return;
+        stopAudio();
+
+        const hostA = el("podHostASelect").value || "shubh";
+        let hostB = el("podHostBSelect").value || "priya";
+        if (hostB === hostA) {
+          hostB = hostA === "priya" ? "shubh" : "priya";
+          el("podHostBSelect").value = hostB;
+        }
+        const pace = Number(el("podPaceSelect").value) || 1.0;
+        const lang = state.activeLang;
+        const content = getActiveContent();
+
+        state.podBusy = true;
+        el("generatePodcastBtn").disabled = true;
+        el("generatePodcastBtnText").textContent = "Generating...";
+        renderPodcastTab();
+
+        try {
+          const res = await fetch("/api/podcast", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: content.title || book.original.title,
+              text: book.sourceText,
+              summary: book.original.summary || [],
+              language_code: lang,
+              host_a_speaker: hostA,
+              host_b_speaker: hostB,
+              pace,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Could not generate podcast.");
+
+          // Clean up any previous cached object URLs for this book+lang key
+          const cacheKey = `${book.id}:${lang}`;
+          const prev = state.podcasts[cacheKey];
+          if (prev?.turns) {
+            prev.turns.forEach((t) => { if (t.url) URL.revokeObjectURL(t.url); });
+          }
+
+          const turns = data.turns.map((t) => {
+            const bytes = base64ToUint8(t.audio_base64);
+            const blob = new Blob([bytes], { type: "audio/mpeg" });
+            return { ...t, bytes, url: URL.createObjectURL(blob) };
+          });
+
+          state.podcasts[cacheKey] = {
+            ...data,
+            turns,
+          };
+          state.activePodcast = state.podcasts[cacheKey];
+          state.podTurnIdx = 0;
+
+          if (!book.podcastEarned) {
+            book.podcastEarned = true;
+            upsertCurrentBook();
+            awardXP(25, "Mini Podcast created!");
+          } else {
+            showToast(`Podcast ready in ${getLangMeta(lang).name}!`, "success");
+          }
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          state.podBusy = false;
+          el("generatePodcastBtn").disabled = false;
+          renderPodcastTab();
+          if (state.activePodcast && state.activeTab === "podcast") {
+            playPodcastTurn(0);
+          }
+        }
       }
 
       // ---- API Actions ----
@@ -2537,9 +2873,93 @@
         const audioEl = el("audioElement");
         const setEq = (on) => el("eqBars").querySelectorAll(".eq-bar").forEach((b) => { b.style.animationPlayState = on ? "running" : "paused"; });
         setEq(false);
-        audioEl.addEventListener("play", () => setEq(true));
+        audioEl.addEventListener("play", () => { stopPodcast(); setEq(true); });
         audioEl.addEventListener("pause", () => setEq(false));
         audioEl.addEventListener("ended", () => setEq(false));
+
+        // 2-Voice Mini Book Podcast controls
+        setPodEq(false);
+        el("generatePodcastBtn").addEventListener("click", generatePodcast);
+        el("podHostASelect").addEventListener("change", () => {
+          if (el("podHostASelect").value === el("podHostBSelect").value) {
+            const alt = state.speakers.find((s) => s.id !== el("podHostASelect").value);
+            if (alt) el("podHostBSelect").value = alt.id;
+          }
+        });
+        el("podHostBSelect").addEventListener("change", () => {
+          if (el("podHostBSelect").value === el("podHostASelect").value) {
+            const alt = state.speakers.find((s) => s.id !== el("podHostBSelect").value);
+            if (alt) el("podHostASelect").value = alt.id;
+          }
+        });
+        el("podPlayBtn").addEventListener("click", () => {
+          const ep = state.activePodcast;
+          if (!ep) return;
+          const pa = el("podcastAudio");
+          if (state.podPlaying) {
+            pa.pause();
+            state.podPlaying = false;
+            updatePodcastStatusUI();
+          } else if (pa.src && pa.currentTime > 0 && !pa.ended) {
+            pa.play().catch(() => {});
+            state.podPlaying = true;
+            updatePodcastStatusUI();
+          } else {
+            playPodcastTurn(state.podTurnIdx);
+          }
+        });
+        el("podPrevBtn").addEventListener("click", () => {
+          if (!state.activePodcast) return;
+          playPodcastTurn(Math.max(0, state.podTurnIdx - 1));
+        });
+        el("podNextBtn").addEventListener("click", () => {
+          const ep = state.activePodcast;
+          if (!ep) return;
+          playPodcastTurn(Math.min(ep.turns.length - 1, state.podTurnIdx + 1));
+        });
+        const podAudio = el("podcastAudio");
+        podAudio.addEventListener("timeupdate", () => {
+          const ep = state.activePodcast;
+          if (!ep || !podAudio.duration) return;
+          const frac = podAudio.currentTime / podAudio.duration;
+          const pct = Math.round(((state.podTurnIdx + frac) / ep.turns.length) * 100);
+          el("podProgressFill").style.width = `${Math.min(100, pct)}%`;
+        });
+        podAudio.addEventListener("ended", () => {
+          const ep = state.activePodcast;
+          if (!ep) return;
+          if (state.podTurnIdx < ep.turns.length - 1) {
+            playPodcastTurn(state.podTurnIdx + 1);
+          } else {
+            state.podPlaying = false;
+            el("podProgressFill").style.width = "100%";
+            el("podNowSpeaker").textContent = "Episode complete!";
+            el("podPlayBtn").textContent = "↻";
+            setPodEq(false);
+            renderPodcastTranscript();
+          }
+        });
+        el("podDownloadBtn").addEventListener("click", () => {
+          const ep = state.activePodcast;
+          if (!ep) return;
+          const blob = new Blob(ep.turns.map((t) => t.bytes), { type: "audio/mpeg" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const slug = (ep.episode_title || "grantha-ai-podcast").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "grantha-ai-podcast";
+          a.href = url;
+          a.download = `${slug}.mp3`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("Downloaded full 2-voice MP3!", "success");
+        });
+        el("podCopyScriptBtn").addEventListener("click", async () => {
+          const ep = state.activePodcast;
+          if (!ep) return;
+          const script = `${ep.episode_title}\n${ep.tagline}\n\n` + ep.turns.map((t) => `${t.name}: ${t.text}`).join("\n\n");
+          try { await navigator.clipboard.writeText(script); showToast("Podcast script copied!", "success"); } catch {}
+        });
 
         // Copy summary
         el("copySummaryBtn").addEventListener("click", async () => {
