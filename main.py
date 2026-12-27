@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -37,8 +37,10 @@ load_dotenv(BASE_DIR / ".env")
 CHAT_MODEL = "sarvam-105b-conversations"
 TRANSLATE_MODEL = "mayura:v1"
 TTS_MODEL = "bulbul:v3"
+STT_MODEL = "saaras:v4"
 
 MAX_PDF_BYTES = 10 * 1024 * 1024  # 10 MB
+MAX_AUDIO_BYTES = 6 * 1024 * 1024  # 6 MB (plenty for 28s REST audio)
 MAX_ANALYSIS_CHARS = 16000
 MAX_CHAT_CONTEXT_CHARS = 14000
 MAX_TRANSLATE_CHUNK = 900  # mayura:v1 limit is 1000 chars
@@ -499,6 +501,24 @@ class PodcastResponse(BaseModel):
     turns: list[PodcastTurn]
 
 
+class FeynmanRequest(BaseModel):
+    title: str = Field(default="", max_length=200)
+    text: str = Field(..., min_length=40, max_length=120000)
+    summary: list[str] = Field(default_factory=list)
+    explanation: str = Field(..., min_length=8, max_length=4000)
+    language_code: str = Field(default="en-IN")
+
+
+class FeynmanResponse(BaseModel):
+    score: int
+    verdict: str
+    nailed: list[str]
+    missed: list[str]
+    followup_question: str
+    simple_version: str
+    language_code: str
+
+
 # ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
@@ -522,6 +542,7 @@ def health_check() -> dict:
             "chat": CHAT_MODEL,
             "translate": TRANSLATE_MODEL,
             "tts": TTS_MODEL,
+            "stt": STT_MODEL,
         },
         "languages": [
             {"code": code, **meta} for code, meta in LANGUAGES.items()
@@ -1122,6 +1143,161 @@ def generate_mini_podcast(payload: PodcastRequest) -> PodcastResponse:
         host_a=PodcastHost(id=host_a_id, name=host_a_name, role="Curiosity Host"),
         host_b=PodcastHost(id=host_b_id, name=host_b_name, role="Insight Guide"),
         turns=turns,
+    )
+
+
+ALLOWED_AUDIO_EXTS = {".webm", ".ogg", ".wav", ".mp3", ".m4a", ".mp4", ".opus", ".flac", ".aac"}
+VALID_STT_MODES = {"transcribe", "translate", "verbatim", "translit", "codemix"}
+
+
+@app.post("/api/transcribe")
+async def transcribe_audio(
+    file: UploadFile = File(...),
+    language_code: str = Form("unknown"),
+    mode: str = Form("codemix"),
+) -> dict:
+    """Transcribe short voice clips (<=30s) via Sarvam Saaras v4 STT."""
+    client = get_sarvam_client()
+    raw_bytes = await file.read()
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="The audio recording is empty. Please speak and try again.")
+    if len(raw_bytes) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio clip exceeds the 6 MB limit. Keep recordings under 28 seconds.")
+
+    filename = file.filename or "recording.webm"
+    ext = Path(filename).suffix.lower()
+    if ext not in ALLOWED_AUDIO_EXTS:
+        # Fallback cleanly if browser sent a blob without extension
+        ct_base = (file.content_type or "audio/webm").split(";")[0].strip().lower()
+        ext_map = {
+            "audio/webm": ".webm",
+            "audio/mp4": ".mp4",
+            "audio/ogg": ".ogg",
+            "audio/wav": ".wav",
+            "audio/mpeg": ".mp3",
+            "audio/aac": ".aac",
+        }
+        ext = ext_map.get(ct_base, ".webm")
+        filename = f"recording{ext}"
+
+    clean_mime = (file.content_type or "").split(";")[0].strip().lower()
+    if not clean_mime or not clean_mime.startswith("audio/"):
+        mime_map = {
+            ".webm": "audio/webm",
+            ".ogg": "audio/ogg",
+            ".wav": "audio/wav",
+            ".mp3": "audio/mpeg",
+            ".m4a": "audio/mp4",
+            ".mp4": "audio/mp4",
+            ".opus": "audio/ogg",
+            ".flac": "audio/flac",
+            ".aac": "audio/aac",
+        }
+        clean_mime = mime_map.get(ext, "audio/webm")
+
+    safe_lang = language_code if (language_code == "unknown" or language_code in LANGUAGES) else "unknown"
+    safe_mode = mode if mode in VALID_STT_MODES else "codemix"
+
+    try:
+        resp = client.speech_to_text.transcribe(
+            file=(filename, raw_bytes, clean_mime),
+            model=STT_MODEL,
+            mode=safe_mode,
+            language_code=safe_lang,
+        )
+        transcript = (resp.transcript or "").strip()
+        if not transcript:
+            raise HTTPException(status_code=400, detail="Couldn't catch any clear speech. Please try speaking closer to the mic.")
+        return {
+            "transcript": transcript,
+            "language_code": getattr(resp, "language_code", None) or safe_lang,
+            "model": STT_MODEL,
+        }
+    except Exception as exc:
+        raise handle_sarvam_error(exc, "transcribe your voice")
+
+
+@app.post("/api/feynman", response_model=FeynmanResponse)
+def evaluate_feynman(payload: FeynmanRequest) -> FeynmanResponse:
+    """Evaluate a reader's teach-back explanation using the Feynman Technique."""
+    client = get_sarvam_client()
+    lang_code = payload.language_code if payload.language_code in LANGUAGES else "en-IN"
+    lang_name = LANGUAGES[lang_code]["name"]
+    passage = payload.text.strip()[:MAX_CHAT_CONTEXT_CHARS]
+    summary_block = "\n".join(f"- {b}" for b in payload.summary[:5])
+
+    lang_instruction = (
+        f"Write verdict, nailed bullets, missed bullets, followup_question, and simple_version in natural {lang_name} ({lang_code})."
+        if lang_code != "en-IN"
+        else "Write verdict, nailed bullets, missed bullets, followup_question, and simple_version in crisp, encouraging English."
+    )
+
+    system_prompt = (
+        "You are grantha-ai's Feynman Coach — warm, encouraging, and razor-sharp. "
+        "The reader just tried to explain the chapter below in their own words (typed or spoken via voice, "
+        "possibly code-mixed across Indian languages and English). Grade understanding fairly, never nitpick grammar, "
+        "and celebrate clarity. Respond with STRICT JSON ONLY matching this exact schema:\n"
+        "{\n"
+        '  "score": 82,\n'
+        '  "verdict": "2-3 word encouraging verdict (e.g. Crystal Clear!, Strong Recall, Almost There, Great First Try)",\n'
+        '  "nailed": ["1 short bullet on an idea they explained accurately", "2nd short bullet"],\n'
+        '  "missed": ["1 short bullet on an important nuance or blind spot they skipped"],\n'
+        '  "followup_question": "One friendly Socratic question that nudges them to connect the missing piece",\n'
+        '  "simple_version": "A vivid 2-sentence explanation as if teaching a curious 14-year-old"\n'
+        "}\n"
+        "Rules:\n"
+        "- score must be an integer 0 to 100 based strictly on conceptual fidelity to the passage.\n"
+        "- Keep every bullet under 20 words.\n"
+        "- Generate 1-3 nailed items and 1-2 missed items (if score >= 92, missed can be a gentle stretch insight).\n"
+        f"- {lang_instruction}"
+    )
+
+    user_prompt = (
+        f"Chapter Title: {payload.title.strip() or 'Untitled Chapter'}\n"
+        + (f"Key Takeaways:\n{summary_block}\n\n" if summary_block else "\n")
+        + f"Source Passage:\n\"\"\"\n{passage}\n\"\"\"\n\n"
+        + f"Reader's Explanation:\n\"\"\"\n{payload.explanation.strip()}\n\"\"\""
+    )
+
+    try:
+        response = client.chat.completions(
+            model=CHAT_MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.35,
+            max_tokens=1100,
+        )
+        data = extract_json_object(response.choices[0].message.content or "")
+    except (ValueError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=502, detail=f"Could not evaluate explanation ({exc}). Please retry.")
+    except Exception as exc:
+        raise handle_sarvam_error(exc, "evaluate your explanation")
+
+    try:
+        score = max(0, min(100, int(round(float(data.get("score", 60))))))
+    except (TypeError, ValueError):
+        score = 60
+
+    nailed = [str(x).strip() for x in (data.get("nailed") or []) if str(x).strip()][:3]
+    missed = [str(x).strip() for x in (data.get("missed") or []) if str(x).strip()][:2]
+    verdict = str(data.get("verdict") or ("Strong Recall" if score >= 75 else "Good Start")).strip()[:60]
+    followup = str(data.get("followup_question") or "How would you apply one idea from this chapter today?").strip()
+    simple_ver = str(data.get("simple_version") or "").strip()
+
+    if not nailed:
+        nailed = ["You put the core thought into your own words — that builds real memory!"]
+
+    return FeynmanResponse(
+        score=score,
+        verdict=verdict,
+        nailed=nailed,
+        missed=missed,
+        followup_question=followup,
+        simple_version=simple_ver,
+        language_code=lang_code,
     )
 
 

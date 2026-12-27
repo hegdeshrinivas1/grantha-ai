@@ -704,9 +704,10 @@
       <!-- Studio Navigation Tabs -->
       <div class="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist">
         <button type="button" data-studio-tab="read" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition">📖 Read</button>
-        <button type="button" data-studio-tab="podcast" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">🎙️ Podcast <span class="ml-1 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-orange-500/20" style="color: var(--accent-text);">New</span></button>
+        <button type="button" data-studio-tab="podcast" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">🎙️ Podcast</button>
         <button type="button" data-studio-tab="takeaways" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">✨ Takeaways</button>
         <button type="button" data-studio-tab="cards" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">🃏 Flashcards <span id="tabCardsBadge" class="ml-1 text-[11px] opacity-80">0/5</span></button>
+        <button type="button" data-studio-tab="feynman" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">🧠 Teach Back <span class="ml-1 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-orange-500/20" style="color: var(--accent-text);">New</span></button>
         <button type="button" data-studio-tab="quiz" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">🎯 Quick Quiz</button>
         <button type="button" data-studio-tab="chat" class="studio-tab shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition">💬 Chat</button>
       </div>
@@ -983,6 +984,71 @@
         </div>
       </div>
 
+      <!-- TAB: VOICE FEYNMAN CHALLENGE (TEACH BACK) -->
+      <div id="tabPanelFeynman" class="studio-panel hidden max-w-3xl mx-auto space-y-5">
+        <div class="surface-elevated rounded-3xl overflow-hidden">
+          <div class="p-6 sm:p-7 border-b border-theme surface-tint flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest" style="color: var(--accent-text);">
+                <span>🧠</span>
+                <span>Voice Feynman Challenge</span>
+                <span class="px-2 py-0.5 rounded-full surface text-theme">saaras:v4</span>
+              </div>
+              <h3 class="font-serif text-2xl font-semibold text-theme">Teach it back in 30 seconds</h3>
+              <p class="text-xs sm:text-sm text-muted">Explain the chapter aloud (or type it) in English, Hindi, Kannada, Tamil… or code-mixed Hinglish! If you can teach it simply, you own it.</p>
+            </div>
+            <span class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full accent-pill self-start sm:self-center">+40 XP</span>
+          </div>
+
+          <div class="p-5 sm:p-7 space-y-5">
+            <!-- Mic Record Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl surface-soft">
+              <button
+                id="feynmanMicBtn"
+                type="button"
+                class="w-14 h-14 rounded-full btn-accent flex items-center justify-center text-2xl shadow-md shrink-0 transition hover:scale-105"
+                title="Record your explanation (up to 28s)"
+              >
+                <span id="feynmanMicIcon">🎤</span>
+              </button>
+              <div class="flex-1 min-w-0">
+                <p id="feynmanMicStatus" class="text-sm font-semibold text-theme">Tap the mic &amp; explain in your own words</p>
+                <p id="feynmanMicSub" class="text-xs text-muted mt-0.5">Up to 28 seconds · Auto-detects 10 Indian languages &amp; code-mixing via Sarvam Saaras v4.</p>
+              </div>
+              <span id="feynmanTimer" class="hidden px-3 py-1 rounded-full bg-red-600 text-white text-xs font-bold tabular-nums shrink-0">0:00 / 0:28</span>
+            </div>
+
+            <!-- Detected language chip + Editable transcript -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="feynmanInput" class="text-xs font-semibold uppercase tracking-wider text-muted">Your Explanation</label>
+                <span id="feynmanDetectedChip" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full recall-surface" style="color: var(--recall);"></span>
+              </div>
+              <textarea
+                id="feynmanInput"
+                rows="4"
+                placeholder="Your voice transcript appears here — or type your explanation directly..."
+                class="w-full p-4 rounded-2xl surface-soft focus:outline-none focus:ring-2 focus:ring-orange-500/30 text-sm leading-relaxed resize-y indic-text"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs text-muted">Feedback language follows your active language selector (<span id="feynmanLangLabel" class="font-semibold text-theme">English</span>).</span>
+              <button
+                id="feynmanEvalBtn"
+                type="button"
+                class="btn-accent px-6 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition disabled:opacity-60"
+              >
+                <span id="feynmanEvalBtnText">Grade My Recall →</span>
+              </button>
+            </div>
+
+            <!-- Coaching Feedback Output -->
+            <div id="feynmanResult" class="hidden pt-4 border-t border-theme space-y-4"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- TAB 4: QUICK QUIZ -->
       <div id="tabPanelQuiz" class="studio-panel hidden max-w-3xl mx-auto">
         <div class="surface rounded-3xl p-6 sm:p-8 space-y-5">
@@ -1011,10 +1077,18 @@
           <div id="chatMessages" class="p-5 sm:p-6 space-y-3 max-h-96 overflow-y-auto surface-soft border-0"></div>
 
           <form id="chatForm" class="p-4 border-t border-theme surface border-x-0 border-b-0 flex items-end gap-2">
+            <button
+              id="chatMicBtn"
+              type="button"
+              class="w-10 h-10 rounded-xl surface-soft hover:opacity-85 flex items-center justify-center text-base shrink-0 transition"
+              title="Ask by voice (Sarvam Saaras v4)"
+            >
+              <span id="chatMicIcon">🎤</span>
+            </button>
             <textarea
               id="chatInput"
               rows="1"
-              placeholder="Ask anything about this chapter..."
+              placeholder="Ask anything about this chapter (or tap 🎤)..."
               class="flex-1 px-4 py-2.5 rounded-xl surface-soft focus:outline-none focus:ring-2 focus:ring-orange-500/30 text-sm resize-none max-h-28"
             ></textarea>
             <button id="chatSendBtn" type="submit" class="btn-accent px-4 py-2.5 rounded-xl text-sm font-semibold shrink-0 disabled:opacity-50">Send</button>
@@ -1026,10 +1100,7 @@
 
   <!-- Footer -->
   <footer class="border-t border-theme py-5 px-4 text-center text-xs text-muted">
-    <strong class="text-theme font-serif text-sm">grantha-ai</strong> · Built for the Sarvam AI Year-End Hackathon · Powered by
-    <span class="font-medium text-theme">sarvam-105b-conversations</span>,
-    <span class="font-medium text-theme">mayura:v1</span> &amp;
-    <span class="font-medium text-theme">bulbul:v3</span>
+    © 2026 <span class="font-semibold text-theme">Shrinivas Hegde</span> · <span class="font-serif text-sm font-semibold text-theme">grantha-ai</span> · Read deeply, remember forever.
   </footer>
 
   <!-- Library & Quote Vault Drawer -->
@@ -1236,6 +1307,13 @@
         podTurnIdx: 0,
         podPlaying: false,
         podBusy: false,
+        feynmanBusy: false,
+        recTarget: null,
+        mediaRecorder: null,
+        recChunks: [],
+        recStream: null,
+        recTimerId: null,
+        recSeconds: 0,
       };
 
       const el = (id) => document.getElementById(id);
@@ -1648,6 +1726,7 @@
           podcast: "tabPanelPodcast",
           takeaways: "tabPanelTakeaways",
           cards: "tabPanelCards",
+          feynman: "tabPanelFeynman",
           quiz: "tabPanelQuiz",
           chat: "tabPanelChat",
         };
@@ -1663,6 +1742,7 @@
         el("readingProgressTrack").classList.toggle("hidden", tab !== "read");
         if (tab === "read") updateReadingProgress();
         if (tab === "podcast") renderPodcastTab();
+        if (tab === "feynman") renderFeynmanTab();
         if (tab === "quiz") renderQuizTab();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -3018,6 +3098,11 @@
         // Quiz
         el("regenQuizBtn").addEventListener("click", () => generateQuiz(true));
 
+        // Voice Feynman Challenge (Saaras v4 STT + Coach)
+        el("feynmanMicBtn").addEventListener("click", () => toggleVoiceRecording("feynman"));
+        el("feynmanEvalBtn").addEventListener("click", evaluateFeynmanExplanation);
+        el("chatMicBtn").addEventListener("click", () => toggleVoiceRecording("chat"));
+
         // Chat
         el("chatForm").addEventListener("submit", (e) => { e.preventDefault(); sendChatMessage(el("chatInput").value); });
         el("chatInput").addEventListener("keydown", (e) => {
@@ -3061,6 +3146,243 @@
       }
 
       // Init
+      function stopVoiceRecordingIfActive() {
+        if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+          state.mediaRecorder.stop();
+        }
+        if (state.recTimerId) {
+          clearInterval(state.recTimerId);
+          state.recTimerId = null;
+        }
+      }
+
+      async function toggleVoiceRecording(target) {
+        if (state.mediaRecorder && state.mediaRecorder.state === "recording") {
+          stopVoiceRecordingIfActive();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("Voice recording isn't supported in this browser — you can type directly!", "warn");
+          return;
+        }
+        try {
+          stopAudio();
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const preferred = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+          const mimeType = preferred.find((m) => window.MediaRecorder?.isTypeSupported?.(m)) || "";
+          const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+          state.recTarget = target;
+          state.recStream = stream;
+          state.recChunks = [];
+          state.recSeconds = 0;
+          state.mediaRecorder = recorder;
+
+          const isFeynman = target === "feynman";
+          if (isFeynman) {
+            el("feynmanMicIcon").textContent = "⏹";
+            el("feynmanMicBtn").classList.add("ring-4", "ring-red-500/40", "bg-red-600");
+            el("feynmanMicStatus").textContent = "Listening... tap ⏹ when done";
+            el("feynmanTimer").classList.remove("hidden");
+            el("feynmanTimer").textContent = "0:00 / 0:28";
+          } else {
+            el("chatMicIcon").textContent = "⏹";
+            el("chatMicBtn").classList.add("ring-2", "ring-red-500/50", "bg-red-500/15");
+            el("chatInput").placeholder = "Listening... tap ⏹ to stop";
+          }
+
+          state.recTimerId = setInterval(() => {
+            state.recSeconds += 1;
+            const sec = String(state.recSeconds).padStart(2, "0");
+            if (isFeynman) el("feynmanTimer").textContent = `0:${sec} / 0:28`;
+            if (state.recSeconds >= 28) stopVoiceRecordingIfActive();
+          }, 1000);
+
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) state.recChunks.push(ev.data);
+          };
+
+          recorder.onstop = async () => {
+            if (state.recTimerId) {
+              clearInterval(state.recTimerId);
+              state.recTimerId = null;
+            }
+            stream.getTracks().forEach((tr) => tr.stop());
+            const recMime = (recorder.mimeType || "audio/webm").split(";")[0];
+            const ext = recMime.includes("mp4") ? "mp4" : recMime.includes("ogg") ? "ogg" : "webm";
+            const blob = new Blob(state.recChunks, { type: recMime });
+            state.mediaRecorder = null;
+
+            // Reset buttons
+            el("feynmanMicIcon").textContent = "🎤";
+            el("feynmanMicBtn").classList.remove("ring-4", "ring-red-500/40", "bg-red-600");
+            el("feynmanTimer").classList.add("hidden");
+            el("chatMicIcon").textContent = "🎤";
+            el("chatMicBtn").classList.remove("ring-2", "ring-red-500/50", "bg-red-500/15");
+            el("chatInput").placeholder = "Ask anything about this chapter (or tap 🎤)...";
+
+            if (blob.size < 800) {
+              if (isFeynman) el("feynmanMicStatus").textContent = "Too short — tap mic & speak a sentence.";
+              return;
+            }
+
+            if (isFeynman) el("feynmanMicStatus").textContent = "Transcribing with Sarvam Saaras v4...";
+            else showToast("Transcribing your voice...", "info");
+
+            const fd = new FormData();
+            fd.append("file", blob, `voice.${ext}`);
+            fd.append("language_code", "unknown");
+            fd.append("mode", "codemix");
+
+            try {
+              const res = await fetch("/api/transcribe", { method: "POST", body: fd });
+              const data = await res.json();
+              if (!res.ok) throw new Error(data.detail || "Transcription failed.");
+
+              if (isFeynman) {
+                const prev = el("feynmanInput").value.trim();
+                el("feynmanInput").value = prev ? `${prev} ${data.transcript}` : data.transcript;
+                el("feynmanDetectedChip").textContent = `Detected: ${data.language_code} · ${data.model}`;
+                el("feynmanDetectedChip").classList.remove("hidden");
+                el("feynmanMicStatus").textContent = "Captured! Edit if needed or tap Grade My Recall.";
+              } else {
+                const prev = el("chatInput").value.trim();
+                el("chatInput").value = prev ? `${prev} ${data.transcript}` : data.transcript;
+                el("chatInput").focus();
+                showToast(`Transcribed (${data.language_code})! Hit Send.`, "success");
+              }
+            } catch (err) {
+              if (isFeynman) el("feynmanMicStatus").textContent = "Tap the mic & explain in your own words";
+              showToast(err.message, "error");
+            }
+          };
+
+          recorder.start();
+        } catch (err) {
+          showToast("Microphone access denied. Allow mic permission or type your explanation.", "warn");
+        }
+      }
+
+      function renderFeynmanTab() {
+        const book = state.currentBook;
+        if (!book) return;
+        el("feynmanLangLabel").textContent = getLangMeta(state.activeLang).name;
+        const saved = book.feynman;
+        if (!saved) {
+          el("feynmanResult").classList.add("hidden");
+          el("feynmanResult").innerHTML = "";
+          return;
+        }
+        renderFeynmanResult(saved);
+      }
+
+      function renderFeynmanResult(res) {
+        const box = el("feynmanResult");
+        box.classList.remove("hidden");
+        const ringColor = res.score >= 80 ? "#10b981" : res.score >= 60 ? "#f59e0b" : "#ea580c";
+        const nailedHtml = (res.nailed || []).map((x) => `<li class="flex gap-2 items-start"><span class="text-emerald-600 font-bold">✓</span><span class="indic-text">${escapeHtml(x)}</span></li>`).join("");
+        const missedHtml = (res.missed || []).map((x) => `<li class="flex gap-2 items-start"><span class="text-amber-600 font-bold">•</span><span class="indic-text">${escapeHtml(x)}</span></li>`).join("");
+
+        box.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl surface-soft">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl text-theme shrink-0" style="border: 5px solid ${ringColor};">
+                ${escapeHtml(res.score)}
+              </div>
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-muted">Feynman Recall Score</p>
+                <p class="font-serif text-xl font-semibold text-theme indic-text">${escapeHtml(res.verdict)}</p>
+              </div>
+            </div>
+            <button id="feynmanListenBtn" type="button" class="px-3.5 py-2 rounded-xl accent-pill text-xs font-semibold hover:opacity-90 self-start sm:self-center">🔊 Hear Feedback</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl border bg-emerald-500/10 border-emerald-500/30 space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">What You Nailed</p>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-theme">${nailedHtml}</ul>
+            </div>
+            <div class="p-4 rounded-2xl border bg-amber-500/10 border-amber-500/30 space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Blind Spot to Catch</p>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-theme">${missedHtml || "<li>Nothing major missed — rock solid!</li>"}</ul>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl recall-surface space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider" style="color: var(--recall);">Socratic Follow-Up</p>
+            <p class="text-sm font-medium text-theme indic-text">${escapeHtml(res.followup_question)}</p>
+            <button id="feynmanAskChatBtn" type="button" class="text-xs font-semibold underline" style="color: var(--recall);">Answer this in Chat →</button>
+          </div>
+
+          ${res.simple_version ? `
+            <div class="p-4 rounded-2xl surface-tint space-y-1">
+              <p class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-text);">Ultra-Simple Version</p>
+              <p class="font-serif italic text-sm sm:text-base text-theme leading-relaxed indic-text">${escapeHtml(res.simple_version)}</p>
+            </div>
+          ` : ""}
+        `;
+
+        el("feynmanListenBtn")?.addEventListener("click", () => {
+          const spoken = `${res.verdict}. Score ${res.score} out of 100. ${(res.nailed || []).join(". ")}. ${res.followup_question}. ${res.simple_version || ""}`;
+          speakText(spoken, "Feynman Feedback");
+        });
+        el("feynmanAskChatBtn")?.addEventListener("click", () => {
+          switchStudioTab("chat");
+          el("chatInput").value = `Let me answer your follow-up question: "${res.followup_question}" — `;
+          el("chatInput").focus();
+        });
+      }
+
+      async function evaluateFeynmanExplanation() {
+        const book = state.currentBook;
+        if (!book || state.feynmanBusy) return;
+        const explanation = el("feynmanInput").value.trim();
+        if (explanation.length < 8) {
+          showToast("Record or type at least a short sentence explaining the chapter.", "warn");
+          return;
+        }
+        state.feynmanBusy = true;
+        el("feynmanEvalBtn").disabled = true;
+        el("feynmanEvalBtnText").textContent = "Coaching...";
+
+        try {
+          const res = await fetch("/api/feynman", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: book.original.title,
+              text: book.sourceText,
+              summary: book.original.summary || [],
+              explanation,
+              language_code: state.activeLang,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Could not evaluate your explanation.");
+
+          const firstTime = !book.feynmanEarned;
+          book.feynman = data;
+          if (firstTime) book.feynmanEarned = true;
+          upsertCurrentBook();
+          renderFeynmanResult(data);
+
+          if (data.score >= 80) {
+            fireConfetti();
+            awardXP(firstTime ? 55 : 15, data.score >= 80 ? "Feynman Master! Bonus XP!" : "Teach-back bonus");
+          } else if (firstTime) {
+            awardXP(40, "Teach-back completed!");
+          } else {
+            showToast(`Updated score: ${data.score}/100!`, "success");
+          }
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          state.feynmanBusy = false;
+          el("feynmanEvalBtn").disabled = false;
+          el("feynmanEvalBtnText").textContent = "Grade My Recall →";
+        }
+      }
+
       loadLocal();
       applyTheme(state.prefs.theme);
       populateSelectors();

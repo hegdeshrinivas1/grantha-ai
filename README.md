@@ -17,13 +17,14 @@ Most people *want* to read more, yet quit because getting started feels heavy an
 
 ---
 
-## Sarvam AI Depth (3 Products Integrated)
+## Sarvam AI Depth (4 Products Integrated)
 
 | Product | Model | How grantha-ai Uses It |
 | --- | --- | --- |
-| **Chat Completions** | `sarvam-105b-conversations` | Generates strict-JSON 1-click micro-chapters (`/api/discover`), chapter analyses (`/api/analyze`), 5 active-recall flashcards, 4-question MCQ quizzes (`/api/quiz`), next-read picks, and grounded multilingual chapter Q&A (`/api/chat`) |
+| **Chat Completions** | `sarvam-105b-conversations` | Generates strict-JSON 1-click micro-chapters (`/api/discover`), chapter analyses (`/api/analyze`), 5 flashcards, 4-question MCQ quizzes (`/api/quiz`), Feynman coaching (`/api/feynman`), podcast scripts (`/api/podcast`), next-read picks, and grounded multilingual chapter Q&A (`/api/chat`) |
 | **Translate (Mayura)** | `mayura:v1` | Translates full micro-chapters, titles, golden quotes, summaries, and flashcards concurrently across 10 Indian languages + English with `formal`, `modern-colloquial`, and `code-mixed` modes (`/api/translate`) |
-| **Text-to-Speech (Bulbul)** | `bulbul:v3` | Converts chapters, summaries, and individual flashcards into playable MP3 audio across 8 voices and adjustable speeds (`0.85x–1.3x`) with safe sentence chunking (`/api/tts`) |
+| **Text-to-Speech (Bulbul)** | `bulbul:v3` | Converts chapters, summaries, flashcards, coach feedback, and 2-voice mini podcasts into playable MP3 audio across 8 voices (`0.85x–1.3x`) (`/api/tts`, `/api/podcast`) |
+| **Speech-to-Text (Saaras)** | `saaras:v4` | Powers the **Voice Feynman Challenge** and voice-to-ask mic inside **Chat**, transcribing English, 10 Indian languages & code-mixed speech (Hinglish/Kanglish/Tanglish) (`/api/transcribe`) |
 
 ### Architecture
 
@@ -38,6 +39,8 @@ FastAPI Backend (main.py)
   ├── POST /api/analyze      ──► sarvam-105b-conversations (summary, quote, cards, next reads)
   ├── POST /api/quiz         ──► sarvam-105b-conversations (4-question MCQ recall quiz)
   ├── POST /api/chat         ──► sarvam-105b-conversations (grounded multilingual Q&A)
+  ├── POST /api/transcribe   ──► saaras:v4 (voice input & code-mix STT, ≤28s)
+  ├── POST /api/feynman      ──► sarvam-105b-conversations (Feynman teach-back grading)
   ├── POST /api/podcast      ──► sarvam-105b-conversations + bulbul:v3 (2-voice mini podcast)
   ├── POST /api/translate    ──► mayura:v1 (parallel chunked translation, 11 languages)
   └── POST /api/tts          ──► bulbul:v3 (chunked MP3 synthesis, 8 speakers)
@@ -70,6 +73,7 @@ FastAPI Backend (main.py)
 - **PDF Upload & Text Input:** Drag-and-drop selectable `.pdf` chapters (up to 10 MB) with optional auto-analysis, or paste any article/book excerpt.
 - **Immersive Read Mode:** Serif typography with drop caps, `A−`/`A+` sizing, scroll progress bar, 3 themes (*Paper / Sepia / Night*), gentle Web Audio rain ambience, and Golden Quote saving.
 - **Active Recall Suite:** 5-bullet takeaways, 3D flip flashcards (`Space` / `←` / `→` shortcuts, hints, Deck & Grid views), 4-question MCQ quiz with explanations, and grounded chapter chat.
+- **Voice Feynman Challenge ("Teach Back"):** Tap the mic and explain any chapter aloud in English, 10 Indian languages, or code-mixed speech (`saaras:v4`). Get an instant recall score (`0–100`), what you nailed, blind spots, a Socratic follow-up, ultra-simple version, and spoken feedback via `bulbul:v3`.
 - **2-Voice Mini Book Podcast:** One click turns any chapter into a lively 8-turn conversation between two Bulbul hosts (`shubh`, `priya`, `ritu`, `aditya`, etc.) in English or any of the 10 Indian languages — complete with live synced transcript, click-any-line playback, and full MP3 download.
 - **Listen Hands-Free:** Audio playback for full micro-chapters, summaries, and individual flashcards in English or the selected Indian language.
 - **Habit Loop:** Daily streak tracker, XP & Levels (*Page Starter* → *Grantha Master*), customizable daily reading goal (`1–3 chapters/day`), Quote Vault, and local chapter shelf.
@@ -180,6 +184,8 @@ Open [http://localhost:8000](http://localhost:8000), tap any book card (or type 
 | `POST` | `/api/analyze` | Summarizes pasted/PDF text into thesis, quote, 5 bullets & 5 cards |
 | `POST` | `/api/quiz` | Generates 4 grounded multiple-choice questions |
 | `POST` | `/api/chat` | Grounded Q&A tutor for the current chapter |
+| `POST` | `/api/transcribe` | Transcribes voice clips (≤28s) via `saaras:v4` (supports `codemix`) |
+| `POST` | `/api/feynman` | Evaluates a reader's teach-back explanation with score & Socratic question |
 | `POST` | `/api/podcast` | Generates an 8-turn 2-voice Mini Book Podcast (script + parallel MP3 turns) |
 | `POST` | `/api/translate` | Translates study pack & micro-chapter via `mayura:v1` |
 | `POST` | `/api/tts` | Synthesizes MP3 speech via `bulbul:v3` |
@@ -188,9 +194,9 @@ Open [http://localhost:8000](http://localhost:8000), tap any book card (or type 
 
 ## Roadmap
 
+- [x] Voice input (Sarvam STT / `saaras:v4`) for Voice Feynman Challenge & chapter chat
 - [ ] Shareable styled Golden Quote PNG export for X / Instagram / LinkedIn
 - [ ] Spaced-repetition "Due for Review" queue based on card mastery dates
-- [ ] Voice input (Sarvam STT / Saaras) for hands-free chapter questions
 
 ---
 
