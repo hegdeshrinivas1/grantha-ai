@@ -69,6 +69,8 @@ FastAPI Backend (main.py)
 ## Key Features
 
 - **1-Click Book Discovery & Daily Pick:** Start reading instantly without pasting anything.
+- **Mood-Based 1-Click Discovery:** Tap how you feel (*Need Focus*, *Want Calm*, *Feeling Stuck*, *Inspire Me*, *Big Ideas*) to instantly launch a matching 3-minute micro-chapter.
+- **Spaced-Repetition Daily Review (`1d → 3d → 7d → 14d → 30d`):** Flashcards automatically schedule future reviews across your entire shelf, surfacing a **Daily Review** banner with 3D flip review, audio read-aloud, XP, and confetti when cleared.
 - **Starter Shelf + "Surprise Me":** *Atomic Habits*, *The Psychology of Money*, *Deep Work*, and *Wings of Fire* ready to open in one click.
 - **PDF Upload & Text Input:** Drag-and-drop selectable `.pdf` chapters (up to 10 MB) with optional auto-analysis, or paste any article/book excerpt.
 - **Immersive Read Mode:** Serif typography with drop caps, `A−`/`A+` sizing, scroll progress bar, 3 themes (*Paper / Sepia / Night*), gentle Web Audio rain ambience, and Golden Quote saving.
@@ -195,8 +197,8 @@ Open [http://localhost:8000](http://localhost:8000), tap any book card (or type 
 ## Roadmap
 
 - [x] Voice input (Sarvam STT / `saaras:v4`) for Voice Feynman Challenge & chapter chat
+- [x] Spaced-repetition "Due for Review" queue based on card mastery dates (`1d → 3d → 7d → 14d → 30d`) + Mood-Based Discovery
 - [ ] Shareable styled Golden Quote PNG export for X / Instagram / LinkedIn
-- [ ] Spaced-repetition "Due for Review" queue based on card mastery dates
 
 ---
 

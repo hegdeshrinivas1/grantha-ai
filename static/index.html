@@ -464,6 +464,23 @@
         </div>
       </div>
 
+      <!-- Daily Review Banner (Spaced Repetition Queue) -->
+      <div id="dailyReviewBanner" class="hidden rounded-2xl p-4 sm:p-5 recall-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div id="reviewBannerIcon" class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl text-white shrink-0 shadow-sm" style="background-color: var(--recall);">🔁</div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <p id="reviewBannerTitle" class="text-sm sm:text-base font-semibold text-theme">Daily Review ready</p>
+              <span id="reviewDueBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full text-white" style="background-color: var(--recall);">0 due</span>
+            </div>
+            <p id="reviewBannerSub" class="text-xs text-muted mt-0.5">Spaced repetition locks ideas into long-term memory (1d → 3d → 7d → 14d → 30d).</p>
+          </div>
+        </div>
+        <button id="openReviewBtn" type="button" class="px-5 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold shadow-sm shrink-0 transition hover:opacity-90" style="background-color: var(--recall);">
+          Start Review →
+        </button>
+      </div>
+
       <!-- Daily Goal Mini Progress Strip -->
       <div class="surface rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -481,6 +498,20 @@
           <div class="h-2 rounded-full surface-soft overflow-hidden">
             <div id="xpProgressBar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: linear-gradient(90deg, #ea580c, #f59e0b);"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- Mood-Based 1-Tap Discovery -->
+      <div class="surface rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs sm:text-sm font-semibold text-theme">How are you feeling right now? <span class="text-muted font-normal">— tap a mood for a matching 3-min read</span></p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="moodBar">
+          <button type="button" data-mood="focus" class="mood-btn px-3.5 py-2 rounded-xl surface-soft hover:opacity-85 text-xs sm:text-sm font-medium text-theme transition">⚡ Need Focus</button>
+          <button type="button" data-mood="calm" class="mood-btn px-3.5 py-2 rounded-xl surface-soft hover:opacity-85 text-xs sm:text-sm font-medium text-theme transition">🧘 Want Calm</button>
+          <button type="button" data-mood="stuck" class="mood-btn px-3.5 py-2 rounded-xl surface-soft hover:opacity-85 text-xs sm:text-sm font-medium text-theme transition">💡 Feeling Stuck</button>
+          <button type="button" data-mood="inspire" class="mood-btn px-3.5 py-2 rounded-xl surface-soft hover:opacity-85 text-xs sm:text-sm font-medium text-theme transition">🔥 Inspire Me</button>
+          <button type="button" data-mood="big" class="mood-btn px-3.5 py-2 rounded-xl surface-soft hover:opacity-85 text-xs sm:text-sm font-medium text-theme transition">🌍 Big Ideas</button>
         </div>
       </div>
 
@@ -930,6 +961,7 @@
                       Question
                     </span>
                     <div class="flex items-center gap-1.5">
+                      <span id="cardDueChip" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full surface text-muted"></span>
                       <span id="cardMasteredBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Mastered ✓</span>
                       <button id="speakCardFrontBtn" type="button" class="p-1.5 rounded-lg hover:bg-black/5 transition" style="color: var(--recall);" title="Read question aloud">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1183,6 +1215,67 @@
     </div>
   </div>
 
+  <!-- Spaced-Repetition Daily Review Modal -->
+  <div id="reviewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
+    <div class="surface-elevated rounded-3xl max-w-lg w-full p-6 space-y-5 animate-fade-up">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--recall);">Spaced Repetition · Daily Review</p>
+          <h3 class="font-serif text-2xl font-semibold text-theme mt-0.5" id="reviewModalHeading">Lock it in for good</h3>
+        </div>
+        <button id="closeReviewBtn" type="button" class="w-8 h-8 rounded-lg surface-soft text-muted hover:text-theme">✕</button>
+      </div>
+
+      <div id="reviewActiveBody" class="space-y-4">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="reviewSourceBook" class="font-medium text-muted truncate"></span>
+            <span id="reviewCounter" class="font-semibold shrink-0" style="color: var(--recall);">1 / 1</span>
+          </div>
+          <div class="h-2 rounded-full surface-soft overflow-hidden">
+            <div id="reviewProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #4338ca, #10b981);"></div>
+          </div>
+        </div>
+
+        <div class="perspective h-64 cursor-pointer select-none" id="reviewCardWrapper" role="button" tabindex="0">
+          <div id="reviewCardInner" class="flip-inner">
+            <div class="flip-face recall-surface rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--recall);">Question</span>
+                <button id="reviewSpeakBtn" type="button" class="text-xs font-semibold px-2 py-1 rounded-lg surface hover:opacity-85" style="color: var(--recall);">🔊</button>
+              </div>
+              <p id="reviewQuestion" class="text-base sm:text-lg font-medium text-theme leading-snug text-center my-auto indic-text"></p>
+              <span class="text-[11px] text-muted text-center">Tap card to reveal answer →</span>
+            </div>
+            <div class="flip-face flip-back recall-back rounded-2xl p-6 flex flex-col justify-between shadow-md">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Answer</span>
+              <p id="reviewAnswer" class="text-sm sm:text-base text-white/95 leading-relaxed text-center my-auto indic-text"></p>
+              <span class="text-[11px] text-indigo-200 text-center">How well did you recall it?</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button id="reviewHardBtn" type="button" class="px-4 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs sm:text-sm font-semibold transition">
+            Still Learning · <span class="opacity-80">1d</span>
+          </button>
+          <button id="reviewGoodBtn" type="button" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            Remembered! · <span id="reviewNextIntLabel" class="opacity-90">3d</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="reviewDoneBody" class="hidden py-6 text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 flex items-center justify-center text-3xl">🎉</div>
+        <div>
+          <p class="font-serif text-2xl font-semibold text-theme">Review queue cleared!</p>
+          <p class="text-xs sm:text-sm text-muted mt-1" id="reviewDoneSub">Your memories just got stronger. Come back tomorrow for the next wave.</p>
+        </div>
+        <button id="reviewDoneCloseBtn" type="button" class="btn-accent px-6 py-2.5 rounded-xl text-sm font-semibold">Back to Shelf</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm"></div>
 
@@ -1243,6 +1336,15 @@
         { title: "Man's Search for Meaning", author: "Viktor E. Frankl", tag: "Resilience", hook: "Even when everything is stripped away, humans keep the freedom to choose their response." },
         { title: "The Alchemist", author: "Paulo Coelho", tag: "Story", hook: "A timeless fable about listening to curiosity and recognizing treasure where you stand." },
       ];
+
+      const MOOD_BOOKS = {
+        focus: ["Deep Work by Cal Newport", "Essentialism by Greg McKeown", "Indistractable by Nir Eyal"],
+        calm: ["Meditations by Marcus Aurelius", "Stillness Is the Key by Ryan Holiday", "The Art of Happiness by Dalai Lama"],
+        stuck: ["Atomic Habits by James Clear", "Mindset by Carol Dweck", "Range by David Epstein"],
+        inspire: ["Wings of Fire by A. P. J. Abdul Kalam", "Man's Search for Meaning by Viktor E. Frankl", "Gitanjali by Rabindranath Tagore"],
+        big: ["Sapiens by Yuval Noah Harari", "The Discovery of India by Jawaharlal Nehru", "Thinking, Fast and Slow by Daniel Kahneman"],
+      };
+      const SRS_INTERVALS = [1, 3, 7, 14, 30];
 
       const SURPRISE_BOOKS = [
         "Sapiens by Yuval Noah Harari",
@@ -1314,6 +1416,11 @@
         recStream: null,
         recTimerId: null,
         recSeconds: 0,
+        lastMoodPick: {},
+        reviewQueue: [],
+        reviewIdx: 0,
+        reviewFlipped: false,
+        reviewReviewedCount: 0,
       };
 
       const el = (id) => document.getElementById(id);
@@ -1521,6 +1628,7 @@
           showToast("Storage full — remove a few old chapters from Shelf.", "warn");
         }
         el("libraryCountBadge").textContent = String(state.books.length);
+        if (typeof renderDailyReviewBanner === "function") renderDailyReviewBanner();
       }
       function saveQuotes() {
         try { localStorage.setItem(STORAGE_QUOTES, JSON.stringify(state.quotes)); } catch {}
@@ -1860,6 +1968,19 @@
         const isDone = mastered.has(state.currentCardIdx);
         el("cardMasteredBadge").classList.toggle("hidden", !isDone);
         el("gotItBtn").textContent = isDone ? "Mastered ✓" : "Got It! (+15 XP)";
+
+        // Show spaced-repetition next review indicator
+        const sched = book.cardSchedules?.[state.currentCardIdx];
+        const dueChip = el("cardDueChip");
+        if (dueChip) {
+          if (sched && sched.dueAt) {
+            const label = formatDueLabel(sched.dueAt);
+            dueChip.textContent = label;
+            dueChip.classList.remove("hidden");
+          } else {
+            dueChip.classList.add("hidden");
+          }
+        }
 
         if (card.hint) {
           el("hintToggleBtn").classList.remove("hidden");
@@ -2751,6 +2872,17 @@
 
         if (masteredFlag) {
           set.add(state.currentCardIdx);
+          book.cardSchedules = book.cardSchedules || {};
+          const prevSched = book.cardSchedules[state.currentCardIdx];
+          if (!prevSched) {
+            // Schedule first spaced-repetition check for tomorrow (1 day)
+            book.cardSchedules[state.currentCardIdx] = {
+              intervalDays: 1,
+              reps: 1,
+              dueAt: Date.now() + 86400000,
+              lastReviewedAt: Date.now(),
+            };
+          }
           if (!wasDone) {
             state.stats.totalMasteredEver = (state.stats.totalMasteredEver || 0) + 1;
             if (set.size === total && total > 0) {
@@ -2762,10 +2894,19 @@
           }
         } else {
           set.delete(state.currentCardIdx);
+          if (book.cardSchedules) {
+            book.cardSchedules[state.currentCardIdx] = {
+              intervalDays: 1,
+              reps: 0,
+              dueAt: Date.now(),
+              lastReviewedAt: Date.now(),
+            };
+          }
         }
 
         book.mastered = [...set];
         upsertCurrentBook();
+        renderDailyReviewBanner();
         if (state.currentCardIdx < total - 1) {
           state.currentCardIdx += 1;
           state.isFlipped = false;
@@ -2814,6 +2955,39 @@
           const pick = SURPRISE_BOOKS[Math.floor(Math.random() * SURPRISE_BOOKS.length)];
           discoverBook(pick);
         });
+
+        // Mood-based 1-tap discovery
+        document.querySelectorAll("[data-mood]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mood = btn.getAttribute("data-mood");
+            const list = MOOD_BOOKS[mood] || SURPRISE_BOOKS;
+            const prev = state.lastMoodPick[mood];
+            const candidates = list.length > 1 ? list.filter((b) => b !== prev) : list;
+            const pick = candidates[Math.floor(Math.random() * candidates.length)];
+            state.lastMoodPick[mood] = pick;
+            discoverBook(pick);
+          });
+        });
+
+        // Spaced-Repetition Daily Review controls
+        el("openReviewBtn").addEventListener("click", openDailyReview);
+        el("closeReviewBtn").addEventListener("click", () => el("reviewModal").classList.add("hidden"));
+        el("reviewDoneCloseBtn").addEventListener("click", () => el("reviewModal").classList.add("hidden"));
+        el("reviewModal").addEventListener("click", (e) => {
+          if (e.target === el("reviewModal")) el("reviewModal").classList.add("hidden");
+        });
+        el("reviewCardWrapper").addEventListener("click", () => {
+          state.reviewFlipped = !state.reviewFlipped;
+          el("reviewCardInner").classList.toggle("is-flipped", state.reviewFlipped);
+        });
+        el("reviewSpeakBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          const item = state.reviewQueue[state.reviewIdx];
+          if (!item) return;
+          speakText(state.reviewFlipped ? item.answer : item.question, "Daily Review");
+        });
+        el("reviewHardBtn").addEventListener("click", () => gradeReviewCard(false));
+        el("reviewGoodBtn").addEventListener("click", () => gradeReviewCard(true));
 
         // Own text / PDF collapsible
         el("toggleOwnTextBtn").addEventListener("click", () => {
@@ -3383,10 +3557,155 @@
         }
       }
 
+      // ---- Spaced-Repetition Daily Review (1d -> 3d -> 7d -> 14d -> 30d) ----
+      function formatDueLabel(dueAt) {
+        const diffMs = dueAt - Date.now();
+        if (diffMs <= 0) return "Due today";
+        const days = Math.ceil(diffMs / 86400000);
+        return `Next: ${days}d`;
+      }
+
+      function nextIntervalFor(currentDays) {
+        for (const step of SRS_INTERVALS) {
+          if (step > (currentDays || 0)) return step;
+        }
+        return SRS_INTERVALS[SRS_INTERVALS.length - 1];
+      }
+
+      function collectReviewItems(dueOnly = true) {
+        const now = Date.now();
+        const items = [];
+        state.books.forEach((book) => {
+          const cards = book.original?.flashcards || [];
+          const scheds = book.cardSchedules || {};
+          cards.forEach((c, idx) => {
+            const sched = scheds[idx];
+            const isDue = sched ? (sched.dueAt <= now) : false;
+            if (!dueOnly || isDue) {
+              items.push({
+                bookId: book.id,
+                bookTitle: book.original?.title || "Saved Chapter",
+                cardIdx: idx,
+                question: c.question,
+                answer: c.answer,
+                intervalDays: sched?.intervalDays || 0,
+                dueAt: sched?.dueAt || 0,
+              });
+            }
+          });
+        });
+        // Sort overdue first, then unscheduled
+        items.sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0));
+        return items;
+      }
+
+      function renderDailyReviewBanner() {
+        const banner = el("dailyReviewBanner");
+        if (!banner) return;
+        if (!state.books.length) {
+          banner.classList.add("hidden");
+          return;
+        }
+        banner.classList.remove("hidden");
+        const dueItems = collectReviewItems(true);
+        const totalCards = collectReviewItems(false).length;
+        if (dueItems.length > 0) {
+          el("reviewBannerIcon").textContent = "🔁";
+          el("reviewBannerTitle").textContent = `Daily Review ready (${Math.max(1, Math.ceil(dueItems.length * 0.4))} min)`;
+          el("reviewDueBadge").textContent = `${dueItems.length} due`;
+          el("reviewDueBadge").style.backgroundColor = "var(--recall)";
+          el("reviewBannerSub").textContent = "Review overdue flashcards across your shelf before they fade — +15 XP each!";
+          el("openReviewBtn").textContent = "Start Review →";
+        } else {
+          el("reviewBannerIcon").textContent = "✅";
+          el("reviewBannerTitle").textContent = "All caught up for today!";
+          el("reviewDueBadge").textContent = `${totalCards} saved`;
+          el("reviewDueBadge").style.backgroundColor = "#059669";
+          el("reviewBannerSub").textContent = "Your spaced-repetition schedule is on track. Want a quick bonus warm-up?";
+          el("openReviewBtn").textContent = "Practice Anyway";
+        }
+      }
+
+      function openDailyReview() {
+        let queue = collectReviewItems(true);
+        if (!queue.length) {
+          queue = collectReviewItems(false).slice(0, 5);
+        }
+        if (!queue.length) {
+          showToast("Open any book first to unlock Daily Review cards!", "info");
+          return;
+        }
+        state.reviewQueue = queue;
+        state.reviewIdx = 0;
+        state.reviewFlipped = false;
+        state.reviewReviewedCount = 0;
+        el("reviewActiveBody").classList.remove("hidden");
+        el("reviewDoneBody").classList.add("hidden");
+        el("reviewModal").classList.remove("hidden");
+        renderReviewCard();
+      }
+
+      function renderReviewCard() {
+        const item = state.reviewQueue[state.reviewIdx];
+        if (!item) return;
+        el("reviewSourceBook").textContent = `From: ${item.bookTitle}`;
+        el("reviewCounter").textContent = `${state.reviewIdx + 1} / ${state.reviewQueue.length}`;
+        const pct = Math.round((state.reviewIdx / state.reviewQueue.length) * 100);
+        el("reviewProgressBar").style.width = `${pct}%`;
+        el("reviewQuestion").textContent = item.question;
+        el("reviewAnswer").textContent = item.answer;
+        el("reviewCardInner").classList.toggle("is-flipped", state.reviewFlipped);
+        const nextDays = nextIntervalFor(item.intervalDays);
+        el("reviewNextIntLabel").textContent = `${nextDays}d`;
+      }
+
+      function gradeReviewCard(remembered) {
+        const item = state.reviewQueue[state.reviewIdx];
+        if (!item) return;
+        const book = state.books.find((b) => b.id === item.bookId);
+        if (book) {
+          book.cardSchedules = book.cardSchedules || {};
+          const prev = book.cardSchedules[item.cardIdx] || { intervalDays: 0, reps: 0 };
+          const nextDays = remembered ? nextIntervalFor(prev.intervalDays) : 1;
+          book.cardSchedules[item.cardIdx] = {
+            intervalDays: nextDays,
+            reps: remembered ? (prev.reps || 0) + 1 : 0,
+            dueAt: Date.now() + nextDays * 86400000,
+            lastReviewedAt: Date.now(),
+          };
+          book.mastered = book.mastered || [];
+          if (remembered && !book.mastered.includes(item.cardIdx)) {
+            book.mastered.push(item.cardIdx);
+            state.stats.totalMasteredEver = (state.stats.totalMasteredEver || 0) + 1;
+          }
+          saveBooks();
+        }
+        state.reviewReviewedCount += 1;
+        awardXP(remembered ? 15 : 5, remembered ? "Memory locked in!" : "Scheduled for tomorrow");
+
+        if (state.reviewIdx < state.reviewQueue.length - 1) {
+          state.reviewIdx += 1;
+          state.reviewFlipped = false;
+          renderReviewCard();
+        } else {
+          el("reviewProgressBar").style.width = "100%";
+          el("reviewActiveBody").classList.add("hidden");
+          el("reviewDoneBody").classList.remove("hidden");
+          el("reviewDoneSub").textContent = `You reviewed ${state.reviewReviewedCount} card(s)! +25 XP queue-clear bonus.`;
+          fireConfetti();
+          awardXP(25, "Daily Review cleared!");
+        }
+        renderDailyReviewBanner();
+        if (state.currentBook && book && state.currentBook.id === book.id) {
+          renderFlashcards();
+        }
+      }
+
       loadLocal();
       applyTheme(state.prefs.theme);
       populateSelectors();
       renderHome();
+      renderDailyReviewBanner();
       updateStatsUI();
       renderLibrary();
       el("quoteCountBadge").textContent = String(state.quotes.length);
