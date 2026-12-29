@@ -385,9 +385,9 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <!-- Left Pitch + Instant Book Bar -->
         <div class="lg:col-span-7 space-y-5">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full surface text-xs font-semibold">
-            <span class="w-2 h-2 rounded-full" style="background-color: var(--accent);"></span>
-            <span class="text-muted">Sarvam AI Hackathon · Read More Books</span>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full surface text-xs font-medium italic">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--accent);"></span>
+            <span id="heroQuotePill" class="text-muted">A few pages a day quietly rewire a lifetime.</span>
           </div>
 
           <h1 class="font-serif text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-theme">
@@ -764,7 +764,8 @@
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-[0.14em]" style="color: var(--accent-text);">Golden Line</span>
               <div class="flex items-center gap-1.5">
-                <button id="saveQuoteBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg surface hover:opacity-85 transition">☆ Save Quote</button>
+                <button id="saveQuoteBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg surface hover:opacity-85 transition">☆ Save</button>
+                <button id="shareQuoteCardBtn" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg accent-pill hover:opacity-90 transition">🖼 Share Card</button>
                 <button id="copyQuoteBtn" type="button" class="text-xs font-medium px-2.5 py-1 rounded-lg surface hover:opacity-85 transition text-muted">Copy</button>
               </div>
             </div>
@@ -1276,6 +1277,36 @@
     </div>
   </div>
 
+  <!-- Shareable Golden Quote Card Studio Modal -->
+  <div id="quoteCardModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]">
+    <div class="surface-elevated rounded-3xl max-w-lg w-full p-6 space-y-4 animate-fade-up">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent-text);">Quote Card Studio</p>
+          <h3 class="font-serif text-2xl font-semibold text-theme mt-0.5">Share your favorite line</h3>
+        </div>
+        <button id="closeQuoteCardBtn" type="button" class="w-8 h-8 rounded-lg surface-soft text-muted hover:text-theme">✕</button>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden shadow-lg border border-theme">
+        <canvas id="quoteCardCanvas" width="1080" height="1080" class="w-full h-auto block"></canvas>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5" role="group" aria-label="Quote card style">
+          <button type="button" data-qstyle="espresso" class="qstyle-btn w-7 h-7 rounded-full border-2 shadow-sm" style="background: linear-gradient(135deg, #2b1d14, #9a3412);" title="Royal Espresso"></button>
+          <button type="button" data-qstyle="indigo" class="qstyle-btn w-7 h-7 rounded-full border-2 shadow-sm" style="background: linear-gradient(135deg, #1e1b4b, #4338ca);" title="Midnight Indigo"></button>
+          <button type="button" data-qstyle="parchment" class="qstyle-btn w-7 h-7 rounded-full border-2 shadow-sm" style="background: linear-gradient(135deg, #faf3e5, #e5d5b7);" title="Warm Parchment"></button>
+          <button type="button" data-qstyle="forest" class="qstyle-btn w-7 h-7 rounded-full border-2 shadow-sm" style="background: linear-gradient(135deg, #064e3b, #047857);" title="Forest Sage"></button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="quoteCardCopyBtn" type="button" class="px-3.5 py-2 rounded-xl surface-soft text-xs font-semibold text-theme hover:opacity-85">Copy Text</button>
+          <button id="quoteCardDownloadBtn" type="button" class="btn-accent px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm">⬇ Download PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm"></div>
 
@@ -1345,6 +1376,21 @@
         big: ["Sapiens by Yuval Noah Harari", "The Discovery of India by Jawaharlal Nehru", "Thinking, Fast and Slow by Daniel Kahneman"],
       };
       const SRS_INTERVALS = [1, 3, 7, 14, 30];
+
+      const HERO_QUOTES = [
+        "A few pages a day quietly rewire a lifetime.",
+        "Read less to forget. Recall more to grow.",
+        "Every chapter you finish makes your world wider.",
+        "Great books don’t give answers — they sharpen your questions.",
+        "Small daily pages build an extraordinary mind.",
+      ];
+
+      const QUOTE_CARD_STYLES = {
+        espresso: { bg1: "#231710", bg2: "#7c2d12", text: "#fff7ed", muted: "rgba(255,237,213,0.78)", accent: "#fdba74", rule: "rgba(255,255,255,0.18)" },
+        indigo: { bg1: "#18153d", bg2: "#3730a3", text: "#f8fafc", muted: "rgba(224,231,255,0.8)", accent: "#a5b4fc", rule: "rgba(255,255,255,0.18)" },
+        parchment: { bg1: "#faf3e5", bg2: "#eadbc0", text: "#2c2015", muted: "#6b543e", accent: "#b45309", rule: "rgba(44,32,21,0.16)" },
+        forest: { bg1: "#063b2d", bg2: "#047857", text: "#ecfdf5", muted: "rgba(209,250,229,0.8)", accent: "#6ee7b7", rule: "rgba(255,255,255,0.18)" },
+      };
 
       const SURPRISE_BOOKS = [
         "Sapiens by Yuval Noah Harari",
@@ -1421,6 +1467,9 @@
         reviewIdx: 0,
         reviewFlipped: false,
         reviewReviewedCount: 0,
+        quoteCardText: "",
+        quoteCardBook: "",
+        quoteCardStyle: "espresso",
       };
 
       const el = (id) => document.getElementById(id);
@@ -1745,6 +1794,9 @@
 
       // Render Home Shelf & Daily Pick
       function renderHome() {
+        const heroQ = HERO_QUOTES[Math.floor(Date.now() / 86400000) % HERO_QUOTES.length];
+        if (el("heroQuotePill")) el("heroQuotePill").textContent = heroQ;
+
         const dayIndex = Math.floor(Date.now() / 86400000) % DAILY_PICKS.length;
         const pick = DAILY_PICKS[dayIndex];
         el("dailyPickTag").textContent = pick.tag;
@@ -2289,12 +2341,19 @@
             <div class="flex items-center justify-between text-[11px] text-muted">
               <span class="truncate font-medium">${escapeHtml(q.book || "")}</span>
               <div class="flex items-center gap-2 shrink-0">
-                <button type="button" data-copy-q="${idx}" class="font-semibold hover:underline" style="color: var(--accent-text);">Copy</button>
+                <button type="button" data-share-q="${idx}" class="font-semibold hover:underline" style="color: var(--accent-text);">Card</button>
+                <button type="button" data-copy-q="${idx}" class="font-medium hover:underline text-muted">Copy</button>
                 <button type="button" data-del-q="${idx}" class="hover:text-red-600">✕</button>
               </div>
             </div>
           `;
           list.appendChild(card);
+        });
+        list.querySelectorAll("[data-share-q]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const q = state.quotes[Number(b.getAttribute("data-share-q"))];
+            if (q) openQuoteCardStudio(q.text, q.book || "grantha-ai");
+          });
         });
         list.querySelectorAll("[data-copy-q]").forEach((b) => {
           b.addEventListener("click", async () => {
@@ -3080,6 +3139,40 @@
             showToast("Already saved in your Quotes Vault.", "info");
           }
         });
+        el("shareQuoteCardBtn").addEventListener("click", () => {
+          const content = getActiveContent();
+          const text = content?.golden_quote || content?.key_concept || "";
+          const bookTitle = content?.title || state.currentBook?.original?.title || "grantha-ai";
+          if (text) openQuoteCardStudio(text, bookTitle);
+        });
+        el("closeQuoteCardBtn").addEventListener("click", () => el("quoteCardModal").classList.add("hidden"));
+        el("quoteCardModal").addEventListener("click", (e) => {
+          if (e.target === el("quoteCardModal")) el("quoteCardModal").classList.add("hidden");
+        });
+        document.querySelectorAll("[data-qstyle]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.quoteCardStyle = btn.getAttribute("data-qstyle");
+            renderQuoteCardCanvas();
+          });
+        });
+        el("quoteCardCopyBtn").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(`“${state.quoteCardText}” — ${state.quoteCardBook}`);
+            showToast("Quote copied!", "success");
+          } catch {}
+        });
+        el("quoteCardDownloadBtn").addEventListener("click", () => {
+          const canvas = el("quoteCardCanvas");
+          const url = canvas.toDataURL("image/png");
+          const a = document.createElement("a");
+          const slug = (state.quoteCardBook || "quote").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "quote";
+          a.href = url;
+          a.download = `grantha-ai-${slug}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          awardXP(10, "Quote card downloaded!");
+        });
         el("copyQuoteBtn").addEventListener("click", async () => {
           const content = getActiveContent();
           const text = content?.golden_quote || "";
@@ -3554,6 +3647,115 @@
           state.feynmanBusy = false;
           el("feynmanEvalBtn").disabled = false;
           el("feynmanEvalBtnText").textContent = "Grade My Recall →";
+        }
+      }
+
+      // ---- Shareable Golden Quote Card Studio (1080x1080 PNG) ----
+      function wrapCanvasLines(ctx, text, maxWidth) {
+        const words = String(text || "").split(/\s+/);
+        const lines = [];
+        let line = "";
+        for (const word of words) {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function renderQuoteCardCanvas() {
+        const canvas = el("quoteCardCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width;
+        const H = canvas.height;
+        const st = QUOTE_CARD_STYLES[state.quoteCardStyle] || QUOTE_CARD_STYLES.espresso;
+
+        document.querySelectorAll("[data-qstyle]").forEach((btn) => {
+          const active = btn.getAttribute("data-qstyle") === state.quoteCardStyle;
+          btn.style.borderColor = active ? "var(--accent)" : "transparent";
+          btn.style.transform = active ? "scale(1.15)" : "scale(1)";
+        });
+
+        // Rich diagonal gradient background
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, st.bg1);
+        grad.addColorStop(1, st.bg2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft ambient orb highlight
+        const orb = ctx.createRadialGradient(W * 0.85, H * 0.15, 20, W * 0.85, H * 0.15, 420);
+        orb.addColorStop(0, "rgba(255,255,255,0.12)");
+        orb.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = orb;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle inner editorial frame
+        ctx.strokeStyle = st.rule;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(58, 58, W - 116, H - 116);
+
+        // Decorative opening quote mark
+        ctx.fillStyle = st.accent;
+        ctx.font = '600 170px Newsreader, Georgia, serif';
+        ctx.textAlign = "left";
+        ctx.fillText("“", 108, 250);
+
+        // Wrapped quote text (auto-sizes for long quotes & Indic scripts)
+        const quote = String(state.quoteCardText || "").trim();
+        const fontSize = quote.length > 170 ? 42 : quote.length > 110 ? 50 : 58;
+        ctx.fillStyle = st.text;
+        ctx.font = `italic 500 ${fontSize}px Newsreader, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", Georgia, serif`;
+        const lines = wrapCanvasLines(ctx, quote, W - 240);
+        const lineHeight = fontSize * 1.45;
+        const totalHeight = lines.length * lineHeight;
+        let startY = Math.max(330, (H - totalHeight) / 2 + fontSize * 0.4);
+        lines.slice(0, 7).forEach((ln) => {
+          ctx.fillText(ln, 120, startY);
+          startY += lineHeight;
+        });
+
+        // Bottom divider + attribution + watermark
+        ctx.strokeStyle = st.rule;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(120, H - 205);
+        ctx.lineTo(W - 120, H - 205);
+        ctx.stroke();
+
+        ctx.fillStyle = st.accent;
+        ctx.font = '700 28px Newsreader, Georgia, serif';
+        ctx.textAlign = "right";
+        ctx.fillText("grantha-ai", W - 120, H - 140);
+        const brandWidth = ctx.measureText("grantha-ai").width;
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = st.muted;
+        ctx.font = '600 28px Inter, "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif';
+        const maxBookW = W - 240 - brandWidth - 48;
+        let bookLabel = `— ${String(state.quoteCardBook || "grantha-ai").trim()}`;
+        if (ctx.measureText(bookLabel).width > maxBookW) {
+          while (bookLabel.length > 4 && ctx.measureText(bookLabel + "…").width > maxBookW) {
+            bookLabel = bookLabel.slice(0, -1).trimEnd();
+          }
+          bookLabel += "…";
+        }
+        ctx.fillText(bookLabel, 120, H - 140);
+      }
+
+      function openQuoteCardStudio(text, bookTitle) {
+        state.quoteCardText = text;
+        state.quoteCardBook = bookTitle || "grantha-ai";
+        el("quoteCardModal").classList.remove("hidden");
+        renderQuoteCardCanvas();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => renderQuoteCardCanvas());
         }
       }
 

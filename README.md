@@ -3,6 +3,8 @@
 > **Make reading your favorite daily habit — in English and 10 Indian languages.**
 
 - **Live Demo:** https://grantha-ai.onrender.com
+- **Track:** Resolution 01 — Read More Books
+- **Author:** Shrinivas Hegde
 
 ---
 
@@ -78,6 +80,7 @@ FastAPI Backend (main.py)
 - **Voice Feynman Challenge ("Teach Back"):** Tap the mic and explain any chapter aloud in English, 10 Indian languages, or code-mixed speech (`saaras:v4`). Get an instant recall score (`0–100`), what you nailed, blind spots, a Socratic follow-up, ultra-simple version, and spoken feedback via `bulbul:v3`.
 - **2-Voice Mini Book Podcast:** One click turns any chapter into a lively 8-turn conversation between two Bulbul hosts (`shubh`, `priya`, `ritu`, `aditya`, etc.) in English or any of the 10 Indian languages — complete with live synced transcript, click-any-line playback, and full MP3 download.
 - **Listen Hands-Free:** Audio playback for full micro-chapters, summaries, and individual flashcards in English or the selected Indian language.
+- **Shareable Golden Quote Cards (PNG):** Turn any Golden Line or saved quote (in English or any of the 10 Indian languages) into a crisp `1080×1080` PNG card in 4 editorial themes (*Royal Espresso*, *Midnight Indigo*, *Warm Parchment*, *Forest Sage*) ready for X, LinkedIn, Instagram, or WhatsApp.
 - **Habit Loop:** Daily streak tracker, XP & Levels (*Page Starter* → *Grantha Master*), customizable daily reading goal (`1–3 chapters/day`), Quote Vault, and local chapter shelf.
 
 ---
@@ -198,7 +201,11 @@ Open [http://localhost:8000](http://localhost:8000), tap any book card (or type 
 
 - [x] Voice input (Sarvam STT / `saaras:v4`) for Voice Feynman Challenge & chapter chat
 - [x] Spaced-repetition "Due for Review" queue based on card mastery dates (`1d → 3d → 7d → 14d → 30d`) + Mood-Based Discovery
-- [ ] Shareable styled Golden Quote PNG export for X / Instagram / LinkedIn
+- [x] Shareable styled Golden Quote PNG export (`1080×1080`) for X / Instagram / LinkedIn / WhatsApp
+
+## License
+
+MIT License — © 2026 Shrinivas Hegde. See [LICENSE](LICENSE).
 
 ---
 
